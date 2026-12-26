@@ -1,0 +1,34 @@
+name: Submit an API sample
+description: Share a sample response from an official API and explain the fields or values.
+title: "[Sample] "
+labels: ["sample"]
+body:
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - Arknights
+        - "Arknights: Endfield"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Data source
+      description: Include the API path, server, channel and relevant query parameters such as category, pool_type or lang.
+    validations:
+      required: true
+  - type: input
+    id: question
+    attributes:
+      label: Relevant field or section
+      description: For example, serverId on an international Endfield server or a pool_type missing from Appendix A.4.
+  - type: textarea
+    id: data
+    attributes:
+      label: Sample
+      description: Paste the relevant JSON excerpt. Samples are public. Exclude credentials and personal information.
+      render: json
+    validations:
+      required: true

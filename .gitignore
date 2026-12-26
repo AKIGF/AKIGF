@@ -1,0 +1,30 @@
+# 本地资料与维护工具
+/.claude/
+/.codex/
+/drafts/
+/tests/
+/tools/
+/website/beta/
+
+# 本地配置与部署凭据
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+.cloudflare/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+
+# Node.js
+node_modules/
+
+# macOS
+.DS_Store

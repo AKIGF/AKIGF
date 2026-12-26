@@ -1,0 +1,4 @@
+# 允许跨站查询。公钥状态可能变更，查询结果不应缓存。
+/v1/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-store

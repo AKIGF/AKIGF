@@ -1,0 +1,53 @@
+name: Signing authorization and public key registration
+description: Apply for authorization, change its scope, register or revoke a public key, or request a review.
+title: "[Signing] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [Signing authorization and review (interim)](https://akigf.org/en/contributing/signing) before applying. Requests are public. Do not submit private keys, account credentials or players’ personal information.
+  - type: dropdown
+    id: action
+    attributes:
+      label: Requested action
+      options:
+        - Apply for signing authorization
+        - Change the signing scope or service information
+        - Add or replace a key
+        - Discontinue signing
+        - Revoke a public key
+        - Request a review or reinstatement
+        - Report an incident
+    validations:
+      required: true
+  - type: input
+    id: service
+    attributes:
+      label: Service name and official website
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider ID
+      description: For a first application, enter the proposed ID. Otherwise, use the registered ID.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Request and reasons
+      description: Include the games and format versions involved. To replace, retire or revoke a key, include its public key fingerprint. For a review, link to the original request.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Record sources and verification
+      description: When applying for authorization or expanding its scope, describe how you verify official records and handle imported or merged records.
+  - type: textarea
+    id: public_key
+    attributes:
+      label: Public key to register
+      description: Complete this field only when registering a new public key. Provide the DER-encoded SubjectPublicKeyInfo as an unpadded Base64url string.
+      render: text

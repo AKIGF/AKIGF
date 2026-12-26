@@ -1,0 +1,43 @@
+name: Report app support
+description: Describe an app’s current or planned support for AKIGF.
+title: "[Implementation] "
+labels: ["implementation"]
+body:
+  - type: input
+    id: project
+    attributes:
+      label: Project name and link
+    validations:
+      required: true
+  - type: checkboxes
+    id: games
+    attributes:
+      label: Games
+      options:
+        - label: Arknights
+        - label: "Arknights: Endfield"
+  - type: dropdown
+    id: status
+    attributes:
+      label: Implementation status
+      description: For each game an app claims to support through AKIGF, it must provide both import and export of AKIGF files. The app’s interface must state that it supports AKIGF and include a link to [akigf.org](https://akigf.org/). If progress differs by game, describe each game below.
+      options:
+        - Import and export available
+        - Import only
+        - Export only
+        - Planned
+    validations:
+      required: true
+  - type: checkboxes
+    id: profiles
+    attributes:
+      label: File types the app exports
+      description: Select the types the app currently exports. Signed files are issued only by trusted online services. Apps that only verify signatures can leave the Signed option unchecked. Leave this section blank if export is unavailable.
+      options:
+        - label: AKIGF v1.0 (unsigned)
+        - label: AKIGF v1.0 Signed (issued by a trusted online service)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional information
+      description: Describe support for individual games or share any questions and suggestions.

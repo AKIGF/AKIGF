@@ -1,0 +1,21 @@
+{
+  "name": "akigf-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test ../tests/website/*.test.mjs",
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview",
+    "beta": "node beta/sync.mjs",
+    "beta:deploy": "node beta/sync.mjs deploy"
+  },
+  "devDependencies": {
+    "@akigf/validator": "file:vendor/akigf-validator-1.0.0-dev.0.tgz",
+    "minisearch": "7.3.0",
+    "vitepress": "1.6.4"
+  },
+  "overrides": {
+    "vite": "6.4.6"
+  }
+}

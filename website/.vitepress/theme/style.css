@@ -1,0 +1,472 @@
+/* 中文页面中的引号、省略号和破折号采用中文字体，不采用西文字体的半角字形 */
+@font-face {
+  font-family: 'Punctuation SC';
+  src: local('PingFang SC Regular'), local('PingFangSC-Regular'), local('Noto Sans CJK SC'), local('Microsoft YaHei');
+  unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
+/* 界面仅用黑、白、灰，彩色专用于两款游戏 */
+
+:root {
+  /* 均采用各系统自带的字体。不使用 system-ui：中文版 Windows 会将其解析为微软雅黑，英文也随之采用该字体 */
+  --latin: -apple-system, BlinkMacSystemFont, 'Segoe UI';
+  --chinese: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC';
+  --vp-font-family-base: var(--latin), var(--chinese), sans-serif;
+  --vp-font-family-mono: ui-monospace, Menlo, Consolas, 'Liberation Mono', var(--chinese), monospace;
+
+  --vp-c-bg-alt: #f2f3f4;
+  --vp-c-bg-soft: #f2f3f4;
+  --vp-c-text-1: #0c0f12;
+  --vp-c-text-2: #565b61;
+  --vp-c-text-3: #666b72;
+  --vp-c-border: #b4bac0;
+  --vp-c-divider: #dcdfe2;
+  --vp-c-gutter: #dcdfe2;
+  --vp-c-gray-soft: rgba(12, 15, 18, 0.06);
+
+  --vp-c-brand-1: #0c0f12;
+  --vp-c-brand-2: #3a424a;
+  --vp-c-brand-3: #0c0f12;
+  --vp-c-brand-soft: rgba(12, 15, 18, 0.08);
+  --vp-c-important-1: var(--vp-c-brand-1);
+  --vp-c-important-soft: var(--vp-c-gray-soft);
+  --vp-custom-block-important-border: var(--vp-c-text-1);
+}
+
+:root:lang(zh) {
+  --vp-font-family-base: 'Punctuation SC', var(--latin), var(--chinese), sans-serif;
+}
+
+.dark {
+  --vp-c-bg: #0c0f12;
+  --vp-c-bg-alt: #15191d;
+  --vp-c-bg-elv: #1b2025;
+  --vp-c-bg-soft: #15191d;
+  --vp-c-text-1: #edeff1;
+  --vp-c-text-2: #a9afb6;
+  --vp-c-text-3: #868d95;
+  --vp-c-border: #4a545e;
+  --vp-c-divider: #262c32;
+  --vp-c-gutter: #262c32;
+  --vp-c-gray-soft: rgba(237, 239, 241, 0.09);
+
+  --vp-c-brand-1: #edeff1;
+  --vp-c-brand-2: #c4cad0;
+  --vp-c-brand-3: #edeff1;
+  --vp-c-brand-soft: rgba(237, 239, 241, 0.12);
+  --vp-button-brand-text: #0c0f12;
+  --vp-button-brand-hover-text: #0c0f12;
+  --vp-button-brand-active-text: #0c0f12;
+}
+
+/* 两款游戏的主题色，取自 AKIGF 标志：罗德岛蓝和工业黄。
+   --game 用于色块和线条，--game-text 用于文字，--game-soft 用于浅底 */
+
+[data-game='arknights'] {
+  --game: #00aef0;
+  --game-text: #006c96;
+  --game-soft: #e0f5fd;
+}
+
+[data-game='endfield'] {
+  --game: #ffe500;
+  --game-text: #655b00;
+  --game-soft: #fff8bd;
+}
+
+.dark [data-game='arknights'] {
+  --game-text: #2fc0f7;
+  --game-soft: #0c2c3a;
+}
+
+.dark [data-game='endfield'] {
+  --game-text: #ffe500;
+  --game-soft: #312e0c;
+}
+
+/* 浅色模式以整块颜色配黑字，深色模式以深底配彩色字 */
+
+[data-game] {
+  --card: var(--game);
+  --card-text: #0c0f12;
+  --letter-tint: #fff;
+  --letter-ink: #0c0f12;
+  --tag: var(--game);
+  --tag-text: #0c0f12;
+}
+
+.dark [data-game] {
+  --card: #15191d;
+  --card-text: var(--game-text);
+  --letter-tint: var(--game);
+  --letter-ink: #333b43;
+  --tag: var(--game-soft);
+  --tag-text: var(--game-text);
+}
+
+/* 文档中写明游戏的章节 */
+
+.vp-doc [data-game] {
+  --vp-c-brand-1: var(--game-text);
+  --vp-c-brand-2: var(--vp-c-text-1);
+  --vp-code-color: var(--game-text);
+  --vp-code-link-color: var(--game-text);
+  --vp-code-link-hover-color: var(--vp-c-text-1);
+  --vp-code-bg: var(--game-soft);
+}
+
+.vp-doc [data-game] > :first-child {
+  border-top: 6px solid var(--game);
+  padding-top: 20px;
+}
+
+.vp-doc [data-game] th {
+  background: var(--game-soft);
+}
+
+/* 左侧目录中两款游戏对应的页面 */
+
+.VPSidebarItem .link[href$='/arknights'] {
+  --game: #00aef0;
+}
+
+.VPSidebarItem .link[href$='/endfield'] {
+  --game: #ffe500;
+}
+
+.VPSidebarItem .link:is([href$='/arknights'], [href$='/endfield']) .text::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 10px;
+  rotate: 45deg;
+  vertical-align: 1px;
+  background: var(--game);
+}
+
+/* 小标签，见 Caption.vue。仅显示一行：空间不足时，其后的英文换至下一行，不予显示 */
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  height: 20px;
+  overflow: hidden;
+  color: var(--caption, var(--vp-c-text-2));
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.caption svg {
+  height: 10px;
+  fill: var(--caption, var(--game, var(--vp-c-text-1)));
+}
+
+.caption .decode {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.VPDoc .caption {
+  margin-bottom: 8px;
+}
+
+/* 顶部菜单：中文下方附一行小号英文，参照两款游戏的官网；底部的横线标示当前页和鼠标所在的一项 */
+
+.VPNavBarMenuLink {
+  position: relative;
+}
+
+.VPNavBarMenuLink::after {
+  content: '';
+  position: absolute;
+  inset: auto 12px 0;
+  height: 3px;
+  background: var(--vp-c-text-1);
+  scale: 0 1;
+  transform-origin: 0 0;
+}
+
+.VPNavBarMenuLink:is(.active, :hover)::after {
+  scale: 1;
+}
+
+:root:lang(zh) .VPNavBarMenuLink {
+  --index: 'INDEX';
+
+  &[href='/apps'] {
+    --index: 'APPS';
+  }
+
+  &[href='/guide/'] {
+    --index: 'GUIDE';
+  }
+
+  &[href='/standards/akigf-v1.0/'] {
+    --index: 'SPEC';
+  }
+
+  &[href='/contributing/'] {
+    --index: 'JOIN';
+  }
+}
+
+:root:lang(zh) .VPNavBarMenuLink > span {
+  position: relative;
+  top: -6px;
+}
+
+:root:lang(zh) .VPNavBarMenuLink > span::after {
+  content: var(--index);
+  position: absolute;
+  top: calc(50% + 9px);
+  left: 0;
+  color: var(--vp-c-text-2);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 12px;
+}
+
+/* 展开的菜单接于顶栏下方，不遮挡横线 */
+.VPNavBar .VPFlyout > .menu {
+  top: 100%;
+}
+
+/* 左侧目录：当前页之前的标记 */
+
+.VPSidebarItem.level-1 > .item > .indicator {
+  top: 8px;
+  bottom: 8px;
+  left: -16px;
+  width: 5px;
+  border-radius: 0;
+  transform: skewX(-14deg);
+}
+
+.VPSidebarItem.level-1.is-active > .item > .indicator {
+  background: var(--vp-c-text-1);
+}
+
+.VPSidebarItem.is-active > .item:has(> [href$='/arknights']) > .indicator {
+  background: #00aef0;
+}
+
+.VPSidebarItem.is-active > .item:has(> [href$='/endfield']) > .indicator {
+  background: #ffe500;
+}
+
+/* 文档中的二级标题与公钥目录中各应用上方的线，左端加粗一段 */
+
+.vp-doc h2::before,
+.keys section::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 56px;
+  height: 4px;
+  background: var(--game, var(--vp-c-text-1));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+  transform-origin: 0 0;
+}
+
+/* 鼠标移至标题时，不显示 VitePress 自带的 # 链接。站内搜索依赖此链接，故仅隐藏；章节的地址可由「本页目录」取得 */
+
+.vp-doc .header-anchor {
+  display: none;
+}
+
+/* 中英文标题的锚点不同，切换语言时定位到同一节。 */
+.vp-doc .alternate-anchor {
+  position: absolute;
+  scroll-margin-top: calc(var(--vp-nav-height) + 24px);
+}
+
+/* 表头不换行，窄屏时由表格自行横向滚动 */
+
+.vp-doc th {
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .vp-doc :is(th, td) {
+    padding: 8px 10px;
+  }
+}
+
+/* 页面末尾的商标说明 */
+
+.vp-doc small {
+  display: block;
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* 「基本信息」中的项目名称较短，不折行 */
+
+@media (min-width: 640px) {
+  .basic-info .vp-doc td:first-child {
+    white-space: nowrap;
+  }
+}
+
+/* 滚动条占用宽度时（例如 Windows），短页面同样为其预留位置，换页和打开搜索框时，内容不致左右移动 */
+
+html {
+  scrollbar-gutter: stable;
+}
+
+/* 预留的位置在页面之外，打开目录或搜索框时须另行变暗。窄窗口中搜索框铺满页面，无须变暗；手机没有此位置 */
+
+@media (hover: hover) {
+  html {
+    background: var(--vp-c-bg);
+    transition: background-color 0.25s;
+  }
+
+  html:has(.VPBackdrop:not(.fade-leave-active)) {
+    background: color-mix(in srgb, black 60%, var(--vp-c-bg));
+  }
+}
+
+@media (hover: hover) and (min-width: 768px) {
+  html:has(.VPLocalSearchBox:not([inert])) {
+    background: color-mix(in srgb, black 60%, var(--vp-c-bg));
+  }
+}
+
+/* VitePress 计算文档页的宽度时计入了滚动条，与首页、应用页相差半个滚动条的宽度。在此改为按实际可用的宽度计算 */
+
+@media (min-width: 1440px) {
+  .Layout .VPNavBar.has-sidebar :is(.content, .divider),
+  .Layout .VPContent.has-sidebar {
+    padding-left: calc((100% - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
+  }
+
+  .Layout .VPNavBar.has-sidebar .content {
+    padding-right: max(32px, (100% - var(--vp-layout-max-width)) / 2 + 32px);
+  }
+
+  .Layout .VPContent.has-sidebar {
+    padding-right: calc((100% - var(--vp-layout-max-width)) / 2);
+  }
+}
+
+/* 文档页的页脚接于正文之后，下方无须另留大片空白 */
+
+.Layout .VPDoc.has-sidebar,
+.Layout .VPDoc .content {
+  padding-bottom: 0;
+}
+
+/* 搜索框已有清除按钮，不再显示浏览器自带的 × */
+
+.VPLocalSearchBox .search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* 英文目前仅有首页、应用页和公钥目录，没有可供搜索的内容 */
+
+:root:lang(en) .VPNavBarSearch {
+  display: none;
+}
+
+/* 与标志一致，采用直角 */
+
+.custom-block,
+.pager-link,
+.vp-doc :not(pre) > code,
+.vp-doc div[class*='language-'],
+.DocSearch-Button,
+.outline-marker,
+.VPMenu,
+.VPMenu .link,
+.VPLocalNavOutlineDropdown .items,
+.VPNavScreenAppearance,
+.VPLocalSearchBox :is(.shell, .search-bar, .result, kbd) {
+  border-radius: 0 !important;
+}
+
+/* 阅读进度，位于导航栏之上，自左侧移入 */
+
+.progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: calc(var(--vp-z-index-nav) + 1);
+    display: block;
+    height: 3px;
+    background: var(--vp-c-text-1);
+    translate: -100% 0;
+    animation: read linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes read {
+  to {
+    translate: 0 0;
+  }
+}
+
+/* 等候片刻后新页面仍未打开时，右下角显示的提示 */
+
+.waiting {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: calc(var(--vp-z-index-sidebar) + 1);
+  padding: 8px 16px;
+  background: var(--vp-button-brand-bg);
+  color: var(--vp-button-brand-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+/* 首页、应用页和公钥目录共用 */
+
+.wide-page {
+  max-width: var(--vp-layout-max-width);
+  margin: 0 auto;
+  padding: 40px 24px 72px;
+}
+
+@media (min-width: 768px) {
+  .wide-page {
+    padding: 64px 32px 96px;
+  }
+}
+
+/* 应用页和公钥目录的标题 */
+
+:is(.apps, .keys .vp-doc) h1 {
+  margin-top: 8px;
+  font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.3;
+}
+
+.text-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--vp-c-border);
+  text-underline-offset: 4px;
+}
+
+.text-link:hover {
+  text-decoration-color: currentColor;
+}

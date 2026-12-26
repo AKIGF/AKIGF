@@ -1,0 +1,660 @@
+/*
+ * 动效。html 的 data-motion 为 on 时启用全部动效；为 less 时所有内容均不移动，仅有淡入和变色，见 motion.ts。
+ * 脚本未运行时没有 data-motion，页面静止，内容照常显示。
+ * 动作统一取自标志中的斜切。斜边的水平跨度为 --s：小块取高度的 0.69 倍（F 顶端），整屏取 0.4 倍（A 的左边）。
+ */
+
+:root {
+  --sweep: cubic-bezier(0.7, 0, 0.2, 1);
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 动作 */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    translate: -14px 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes draw {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* 自左至右斜向揭开 */
+@keyframes cut {
+  from {
+    clip-path: polygon(0 0, 0 0, calc(-1 * var(--s)) 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, calc(100% + var(--s)) 0, 100% 100%, 0 100%);
+  }
+}
+
+/* 紧随揭开边缘的两道色条 */
+@keyframes edge {
+  from {
+    opacity: 1;
+    background-position-x: calc(-0.5 * var(--s));
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    background-position-x: calc(100% + 0.5 * var(--s));
+  }
+}
+
+/*
+ * 标志和首页字母中可移动的笔画，自 --out 移出，再由 --back 返回。
+ * A 的蓝色笔画沿自身的方向移动；F 和 E 顶端的两道斜切自右侧移出，由左侧返回。
+ */
+
+.stroke {
+  --out: 300px 760px;
+  --back: -300px -760px;
+}
+
+.cuts {
+  --out: 240px 0;
+  --back: -500px 0;
+}
+
+@keyframes cross-in {
+  from {
+    translate: var(--back);
+  }
+}
+
+@keyframes cross {
+  45% {
+    translate: var(--out);
+  }
+  45.01% {
+    translate: var(--back);
+  }
+}
+
+@keyframes cross-loop {
+  0%,
+  80% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  88% {
+    translate: var(--out);
+  }
+  88.01% {
+    translate: var(--back);
+    animation-timing-function: var(--settle);
+  }
+}
+
+@keyframes run {
+  to {
+    translate: -50% 0;
+  }
+}
+
+@keyframes nudge {
+  50% {
+    translate: 6px 0;
+  }
+}
+
+/*
+ * 换页：一条斜边自左至右划过屏幕，左侧为新页面，右侧为旧页面，中间留有一道缝，露出衬于最底层的两道色条。
+ * 三者均按同一个 --at（斜边上端的位置）绘制，因此始终相接。色条并非页面中的元素，动画开始之前不会显露。
+ */
+
+@property --at {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 9999px;
+}
+
+@keyframes sweep {
+  from {
+    --at: -60px;
+  }
+  to {
+    --at: calc(100vw + 40vh);
+  }
+}
+
+/* 动画尚未结束时，仍可点击 */
+::view-transition {
+  pointer-events: none;
+}
+
+html:is([data-transition='page'], [data-transition='docs']) {
+  .VPNav {
+    view-transition-name: nav;
+  }
+
+  .VPNavBarMenu > .active::after {
+    view-transition-name: nav-here;
+  }
+
+  /* 首页和应用页没有左侧目录，搜索框紧邻标志，与文档页的位置不同 */
+  .DocSearch-Button {
+    view-transition-name: nav-search;
+  }
+
+  /* 阅读进度自原位置退回起点 */
+  .progress {
+    view-transition-name: progress;
+  }
+
+  /* 蓝 23px，空 14px，黄 23px。渐变方向与斜边垂直，沿该方向的长度为水平宽度的 0.9285 倍 */
+  &::view-transition {
+    background: linear-gradient(
+      111.8deg,
+      #00aef0 calc((var(--at) + 23px) * 0.9285),
+      var(--vp-c-bg) calc((var(--at) + 24px) * 0.9285) calc((var(--at) + 37px) * 0.9285),
+      #ffe500 calc((var(--at) + 38px) * 0.9285)
+    );
+    animation: sweep 0.7s cubic-bezier(0.37, 0, 0.63, 1) both;
+  }
+
+  &::view-transition-old(root) {
+    clip-path: polygon(calc(var(--at) + 60px) 0, 200vw 0, 200vw 200vh, calc(var(--at) + 60px - 80vh) 200vh);
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  &::view-transition-new(root) {
+    clip-path: polygon(-100vw 0, var(--at) 0, calc(var(--at) - 80vh) 200vh, -100vw 200vh);
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  &::view-transition-old(nav) {
+    display: none;
+  }
+
+  &::view-transition-new(nav) {
+    animation: none;
+  }
+
+  &::view-transition-group(nav-here),
+  &::view-transition-group(nav-search),
+  &::view-transition-group(progress),
+  &::view-transition-group(sidebar-here) {
+    animation-duration: 0.5s;
+    animation-timing-function: var(--sweep);
+  }
+}
+
+/* 两页均有左侧目录时，目录留在原处。窄屏时目录覆盖于页面之上，随整页一同切换 */
+@media (min-width: 960px) {
+  html[data-transition='docs'] {
+    .VPSidebar {
+      view-transition-name: sidebar;
+    }
+
+    .VPSidebarItem.is-active > .item > .indicator {
+      view-transition-name: sidebar-here;
+    }
+  }
+}
+
+/* 切换深浅色：自按钮所在的位置，沿斜线向两侧分开 */
+
+@keyframes part {
+  from {
+    clip-path: polygon(var(--top) 0, var(--top) 0, var(--bottom) 100%, var(--bottom) 100%);
+  }
+  to {
+    clip-path: polygon(
+      calc(var(--top) - 100vw - 40vh) 0,
+      calc(var(--top) + 100vw + 40vh) 0,
+      calc(var(--bottom) + 100vw + 40vh) 100%,
+      calc(var(--bottom) - 100vw - 40vh) 100%
+    );
+  }
+}
+
+html[data-transition='theme'] {
+  &::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  &::view-transition-new(root) {
+    --top: calc(var(--x) + var(--y) * 0.4);
+    --bottom: calc(var(--x) - (100vh - var(--y)) * 0.4);
+    animation: part 0.7s var(--sweep) both;
+    mix-blend-mode: normal;
+  }
+}
+
+/* 两种模式共有：滚动至可见时才出现的内容，由 motion.ts 标记；横条上的文字，减少动效时停在原处 */
+
+html[data-motion] {
+  [data-reveal='wait'] {
+    opacity: 0;
+  }
+
+  .tape .track {
+    animation: run 90s linear infinite;
+  }
+}
+
+html[data-motion='less'] {
+  [data-reveal='in'] {
+    animation: appear 0.6s calc(var(--n) * 60ms) backwards;
+  }
+
+  .waiting,
+  .VPLocalSearchBox {
+    animation: appear 0.25s backwards;
+  }
+
+  .tape .track {
+    animation-play-state: paused;
+  }
+
+  /* VitePress 自身的过渡，同样仅保留变色和淡入 */
+  *,
+  ::before,
+  ::after {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, opacity, visibility !important;
+  }
+}
+
+html[data-motion='on'] {
+  [data-reveal='in'] {
+    animation: rise 0.6s var(--settle) calc(var(--n) * 45ms) backwards;
+  }
+
+  h2[data-reveal='in']::before {
+    animation: draw 0.7s var(--sweep) calc(var(--n) * 45ms + 0.1s) backwards;
+  }
+
+  table[data-reveal='in'] tr,
+  [data-reveal='in']:not(.file) pre .line {
+    animation: appear 0.4s calc(var(--n) * 45ms + var(--row) * 25ms) backwards;
+  }
+
+  .waiting {
+    animation: rise 0.3s var(--settle);
+  }
+
+  /* 首页开头 */
+
+  .hero .caption {
+    animation: rise 0.6s var(--settle) backwards;
+  }
+
+  .hero .line {
+    --s: 0.83em;
+  }
+
+  .hero .line > span {
+    display: block;
+    animation: cut 0.75s var(--sweep) 0.1s backwards;
+  }
+
+  .hero .line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, #00aef0 42%, transparent 42% 58%, #ffe500 58%) no-repeat;
+    background-size: 0.55em 100%;
+    opacity: 0;
+    transform: skewX(-34.6deg);
+    animation: edge 0.75s var(--sweep) 0.1s backwards;
+  }
+
+  .hero .line + .line > span,
+  .hero .line + .line::after {
+    animation-delay: 0.22s;
+  }
+
+  .hero .lead {
+    animation: rise 0.7s var(--settle) 0.5s backwards;
+  }
+
+  .hero .version {
+    --s: 25px;
+    animation: cut 0.6s var(--sweep) 0.6s backwards;
+  }
+
+  .hero .actions > * {
+    animation: rise 0.6s var(--settle) 0.8s backwards;
+  }
+
+  .hero .actions > * + * {
+    animation-delay: 0.88s;
+  }
+
+  .hero .game {
+    --s: 150px;
+    animation: cut 0.8s var(--sweep) 0.2s backwards;
+  }
+
+  .hero .game + .game {
+    animation-delay: 0.32s;
+  }
+
+  .hero .game > :not(.letter) {
+    animation: rise 0.7s var(--settle) 0.65s backwards;
+  }
+
+  .hero .game > h2 {
+    animation-delay: 0.72s;
+  }
+
+  .hero .game > h2 + p {
+    animation-delay: 0.79s;
+  }
+
+  .hero .game > .call {
+    animation-delay: 0.95s;
+  }
+
+  .tape:not(.pressed) {
+    --s: 36px;
+    animation: cut 1s var(--sweep) 0.6s backwards;
+  }
+
+  /* 两个字母每隔数秒移动一次，先后错开 */
+
+  .game .stroke {
+    animation:
+      cross-in 0.9s var(--settle) 0.6s backwards,
+      cross-loop 8s 3s infinite;
+  }
+
+  .game .cuts {
+    animation:
+      cross 1.2s var(--settle) 0.8s backwards,
+      cross-loop 8s 7s infinite;
+  }
+
+  .version .cuts {
+    --back: -240px 0;
+    animation: cross-loop 8s 5s infinite;
+  }
+
+  [data-away] :is(.track, .stroke, .cuts) {
+    animation-play-state: paused;
+  }
+
+  /* 卡片随鼠标倾斜，字母的位移略大。--px 和 --py 为鼠标在卡片中的位置，取值 -1 至 1 */
+
+  .game {
+    transform: perspective(900px) rotateX(calc(var(--py, 0) * -3deg)) rotateY(calc(var(--px, 0) * 4deg));
+    transition: transform 0.5s var(--settle);
+  }
+
+  .game .letter {
+    translate: calc(var(--px, 0) * 12px) calc(var(--py, 0) * 6px);
+    transition: translate 0.5s var(--settle);
+  }
+
+  /* 鼠标移入时划过的光，由 motion.ts 播放 */
+  .game::after {
+    content: '';
+    position: absolute;
+    inset: 0 -160px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 38%, rgb(255 255 255 / var(--glare, 0.4)) 50%, transparent 62%);
+    transform: skewX(-34.6deg);
+    translate: -100% 0;
+  }
+
+  &.dark .game {
+    --glare: 0.08;
+  }
+
+  .site-footer[data-reveal='in'] .stroke {
+    animation: cross-in 0.9s var(--settle) 0.3s backwards;
+  }
+
+  .site-footer[data-reveal='in'] .cuts {
+    animation: cross 1.2s var(--settle) 0.5s backwards;
+  }
+
+  :is(.actions .button, .game, .join, a.app, .more):is(:hover, :focus-visible) .arrows,
+  .credit:has(p:first-of-type a:is(:hover, :focus-visible)) .arrows {
+    animation: nudge 0.7s ease-in-out infinite;
+  }
+
+  :is(.actions .button, .game, .entry, .join, a.app, .pager-link):active,
+  .credit:has(p:first-of-type a:active) {
+    scale: 0.985;
+  }
+
+  .actions .button {
+    transition: color 0.2s 0.1s;
+  }
+
+  .actions .button::before {
+    transition: translate 0.45s var(--sweep);
+  }
+
+  .entry[data-reveal='in']::before {
+    animation: draw 0.8s var(--sweep) calc(var(--n) * 45ms) backwards;
+  }
+
+  .entry::after,
+  a.app::before,
+  .credit::before,
+  .VPNavBarMenu > *::after {
+    transition: scale 0.4s var(--sweep);
+  }
+
+  :is(.entry, a.app) h2 {
+    transition: translate 0.4s var(--settle);
+  }
+
+  :is(.entry, a.app):is(:hover, :focus-visible) h2 {
+    translate: 8px 0;
+  }
+
+  .apps h1,
+  .vp-doc h1,
+  .not-found h1 {
+    --s: 1.2em;
+    animation: cut 0.8s var(--settle) backwards;
+  }
+
+  /* 鸣谢页的卡片 */
+
+  .credit[data-reveal='in'] {
+    --s: 130px;
+    animation: cut 0.8s var(--sweep) calc(var(--n) * 90ms) backwards;
+  }
+
+  .credit .logo path {
+    transition: translate 0.6s var(--settle);
+  }
+
+  .credit:has(p:first-of-type a:is(:hover, :focus-visible)) .logo path {
+    translate: 2px 0;
+  }
+
+  /* 文档 */
+
+  .VPSidebarItem .link .text {
+    transition:
+      color 0.25s,
+      translate 0.3s var(--settle);
+  }
+
+  .VPSidebarItem .link:hover .text {
+    translate: 4px 0;
+  }
+
+  .vp-doc a {
+    transition:
+      color 0.25s,
+      text-underline-offset 0.25s var(--settle);
+  }
+
+  .vp-doc a:hover {
+    text-underline-offset: 5px;
+  }
+
+  .vp-doc tbody tr {
+    transition: background-color 0.15s;
+  }
+
+  .pager-link .title {
+    transition: translate 0.35s var(--settle);
+  }
+
+  .pager-link.prev:hover .title {
+    translate: -8px 0;
+  }
+
+  .pager-link.next:hover .title {
+    translate: 8px 0;
+  }
+
+  .pager-link::after {
+    transition: scale 0.4s var(--sweep);
+  }
+
+  /* 复制成功后，代码块上划过一道光 */
+  .vp-doc div[class*='language-']:has(> .copied)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 42%, var(--vp-c-brand-soft) 50%, transparent 58%) no-repeat -150% 0 / 250% 100%;
+    animation: shine 0.8s var(--sweep);
+  }
+
+  /* 菜单和搜索 */
+
+  .VPFlyout > .menu {
+    clip-path: polygon(-20px -20px, calc(100% + 20px) -20px, calc(100% + 20px) 0, -20px 0);
+    transition:
+      opacity 0.2s,
+      visibility 0.3s,
+      clip-path 0.35s var(--settle);
+  }
+
+  .VPFlyout:hover > .menu,
+  .VPFlyout > [aria-expanded='true'] + .menu {
+    clip-path: polygon(-20px -20px, calc(100% + 20px) -20px, calc(100% + 20px) calc(100% + 40px), -20px calc(100% + 40px));
+  }
+
+  .VPNavScreen .container > *,
+  .VPNavScreenMenu > * {
+    animation: rise 0.45s var(--settle) backwards;
+  }
+
+  .VPNavScreenMenu > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .VPNavScreenMenu > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+
+  .VPNavScreenMenu > :nth-child(n + 4) {
+    animation-delay: 120ms;
+  }
+
+  .VPLocalSearchBox .backdrop {
+    animation: appear 0.25s backwards;
+  }
+
+  .VPLocalSearchBox .shell {
+    --s: 40px;
+    animation: cut 0.45s var(--sweep) backwards;
+  }
+
+  /* 仅可横向移动：搜索框会将列表滚动至第一条的位置，纵向移动将导致计算有误 */
+  .VPLocalSearchBox .results > * {
+    animation: slide 0.35s var(--settle) backwards;
+  }
+
+  .VPLocalSearchBox .results > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .VPLocalSearchBox .results > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+
+  .VPLocalSearchBox .results > :nth-child(n + 4) {
+    animation-delay: 120ms;
+  }
+
+  /* 404：信号不良。本页没有暂停按钮，因此抖动两次即停止 */
+
+  .not-found .code span {
+    animation: glitch 2.4s steps(1) 0.3s 2;
+  }
+
+  .not-found .code span:last-child {
+    animation-direction: reverse;
+  }
+
+  .not-found > :not(.code, h1) {
+    animation: rise 0.6s var(--settle) 0.5s backwards;
+  }
+}
+
+@keyframes shine {
+  to {
+    background-position-x: 250%;
+  }
+}
+
+@keyframes glitch {
+  0% {
+    clip-path: inset(12% 0 70% 0);
+    translate: -0.09em 0;
+  }
+  4% {
+    clip-path: inset(58% 0 20% 0);
+    translate: 0.07em 0;
+  }
+  8% {
+    clip-path: inset(34% 0 46% 0);
+    translate: -0.05em 0;
+  }
+  12% {
+    clip-path: inset(74% 0 8% 0);
+    translate: 0.1em 0;
+  }
+  16%,
+  100% {
+    clip-path: none;
+  }
+}
+
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+  }
+
+  .tape,
+  .progress {
+    display: none !important;
+  }
+}

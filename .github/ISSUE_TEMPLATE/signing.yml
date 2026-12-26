@@ -1,0 +1,53 @@
+name: 签发资格与公钥登记
+description: 申请签发资格、变更签发范围、登记或撤销公钥、申请复核
+title: "[签发] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先阅读[签发资格的审核与管理（暂行）](https://akigf.org/contributing/signing)。申请内容将公开显示，请勿提交私钥、账号凭据或玩家的个人信息。
+  - type: dropdown
+    id: action
+    attributes:
+      label: 申请事项
+      options:
+        - 首次申请签发资格
+        - 变更签发范围或服务信息
+        - 新增或更换密钥
+        - 停止签发
+        - 撤销公钥
+        - 申请复核或恢复签发
+        - 报告异常
+    validations:
+      required: true
+  - type: input
+    id: service
+    attributes:
+      label: 服务名称及官网地址
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: 提供方 ID
+      description: 首次申请请填写拟用的 ID，其他申请请填写已登记的 ID。
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 申请内容及理由
+      description: 请说明涉及的游戏和格式版本。更换、停用或撤销密钥时，请注明原公钥指纹。申请复核时请附原申请链接。
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: 记录来源及核实方式
+      description: 申请签发资格或扩大签发范围时，请说明如何核实官方记录，以及如何处理导入和合并的记录。
+  - type: textarea
+    id: public_key
+    attributes:
+      label: 拟登记的公钥
+      description: 仅在登记新公钥时填写。请提供公钥的 SubjectPublicKeyInfo，以 DER 编码后转为不带填充的 Base64url 字符串。
+      render: text

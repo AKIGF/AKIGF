@@ -1,0 +1,29 @@
+name: 标准意见
+description: 对 AKIGF 标准条文的意见或问题
+title: "[意见] "
+labels: ["spec"]
+body:
+  - type: input
+    id: section
+    attributes:
+      label: 相关章节
+      description: 例如「第 4.3 节 干员寻访」或「附录 A」。
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题
+      description: 请说明相关条文可能造成的歧义或互通问题。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议
+      description: 请说明建议的修改方式。
+  - type: textarea
+    id: impact
+    attributes:
+      label: 对现有实现的影响
+      description: 修订后，现有档案能否继续使用？已支持 AKIGF 的应用是否需要调整？

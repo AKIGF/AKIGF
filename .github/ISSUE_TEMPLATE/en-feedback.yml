@@ -1,0 +1,29 @@
+name: Standard feedback
+description: Ask a question or suggest a change to the AKIGF specification.
+title: "[Feedback] "
+labels: ["spec"]
+body:
+  - type: input
+    id: section
+    attributes:
+      label: Relevant section
+      description: For example, “Section 4.3 Operator headhunting” or “Appendix A”.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Describe any ambiguity or interoperability problem the wording could cause.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: How would you revise the specification?
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact on existing implementations
+      description: Would existing files remain usable? Would apps that support AKIGF need to change?

@@ -1,0 +1,43 @@
+name: 提交应用支持情况
+description: 说明应用当前对 AKIGF 的支持情况或后续计划
+title: "[实现] "
+labels: ["implementation"]
+body:
+  - type: input
+    id: project
+    attributes:
+      label: 项目名称与链接
+    validations:
+      required: true
+  - type: checkboxes
+    id: games
+    attributes:
+      label: 涉及的游戏
+      options:
+        - label: 明日方舟
+        - label: 明日方舟：终末地
+  - type: dropdown
+    id: status
+    attributes:
+      label: 实现进度
+      description: 采用 AKIGF 的应用须为每款声明支持的游戏同时提供档案的导入和导出功能。应用内须注明支持 AKIGF，并提供指向 [akigf.org](https://akigf.org/) 的链接。若各游戏的实现进度不同，可在下方分别说明。
+      options:
+        - 已支持导入和导出
+        - 仅实现了导入
+        - 仅实现了导出
+        - 计划支持
+    validations:
+      required: true
+  - type: checkboxes
+    id: profiles
+    attributes:
+      label: 导出的档案类型
+      description: 请按实际导出的档案类型选择。「签名版」仅适用于签发档案的可信在线服务。仅验证签名的应用无须勾选「签名版」。尚未提供导出功能时可留空。
+      options:
+        - label: AKIGF v1.0（普通版）
+        - label: AKIGF v1.0 Signed（签名版，由可信在线服务签发）
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充说明
+      description: 可分别说明各款游戏的支持情况，或提出问题和建议。

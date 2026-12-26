@@ -37,6 +37,7 @@ onBeforeUnmount(() => observer?.disconnect())
       <div class="row">
         <Logo v-if="wide" aria-hidden="true" />
         <span v-for="text in theme.legal" :key="text" v-html="text" />
+        <a href="mailto:contact@akigf.org">contact@akigf.org</a>
       </div>
     </div>
   </footer>
@@ -104,7 +105,7 @@ footer {
 @media (min-width: 640px) {
   .wide .row {
     flex-direction: row;
-    gap: 32px;
+    gap: 8px 32px;
     padding-block: 36px;
   }
 

@@ -40,6 +40,8 @@ jobs:
             test -s "$file"
           done
           jq -e '.providers | type == "array"' v1/providers.json
+      - name: Check all public key responses
+        run: node .github/signing/check-site.mjs
       - name: Prepare release
         if: github.event_name != 'pull_request'
         run: |

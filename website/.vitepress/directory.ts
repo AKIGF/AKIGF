@@ -70,7 +70,7 @@ function checkEntry(entry: Provider) {
   const fields = ['provider', 'link', 'name', 'signing', 'formats', 'keys']
   check(Object.keys(entry).every((field) => fields.includes(field)), '签发方条目中含有未定义的字段')
   check(typeof provider === 'string' && /^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$/.test(provider),
-    `「${provider}」应为 1–64 位的小写字母、数字或连字符，首尾不得为连字符`)
+    `「${provider}」应为 1 至 64 个小写英文字母、数字或连字符，首尾应为字母或数字`)
   const url = typeof link === 'string' && URL.canParse(link) && new URL(link)
   check(!!url && ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password, `「${provider}」的 link 应为官网地址`)
   check(typeof name === 'string' && !!name.trim(), `「${provider}」缺少服务名称 name`)

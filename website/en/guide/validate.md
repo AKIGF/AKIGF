@@ -8,6 +8,8 @@ import CheckFile from '../../.vitepress/validator/CheckFile.vue'
 
 <CheckFile />
 
-This tool checks file structure, field values, primary keys and record order against the [AKIGF v1.0 draft](../../../docs/en/akigf-v1.0.md) and its [JSON Schema](../../../schema/akigf-v1.0.schema.json). It does not verify signatures or establish where the records came from.
+This tool checks file structure, field values, primary keys and record order against the [AKIGF v1.0 draft](../../../docs/en/akigf-v1.0.md) and its [JSON Schema](../../../schema/akigf-v1.0.schema.json).
 
-A field name that suggests the presence of credentials may prompt a reminder. These reminders do not affect the validation result. Before sharing a file, check that it contains no [login or query credentials](../../../docs/en/akigf-v1.0.md#2-file-structure).
+For `AKIGF-RSA-PSS-v1`, it also checks the format of the provider ID, public key fingerprint and signature value. This page does not verify signatures. Passing validation does not establish the origin of a file.
+
+A field name or value that suggests the presence of credentials may prompt a reminder. These reminders do not affect the validation result. Before sharing a file, check that it contains no login or query credentials.

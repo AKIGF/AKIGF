@@ -47,8 +47,6 @@ AKIGF 采用统一的 JSON 格式，供应用之间交换《明日方舟》和�
 
 档案采用 UTF-8 编码的 JSON 格式，不带 BOM。同一对象内的键名须唯一，字段顺序不限。
 
-档案中不含登录或查询凭据，也不含带有此类凭据的网址。
-
 ### 2.1 顶层字段 `Akigf`
 
 各游戏的账号列表相互独立，账号的排列顺序不限。其他游戏的记录见[第 5.1 节](#51-游戏新增内容)。
@@ -72,7 +70,7 @@ AKIGF 采用统一的 JSON 格式，供应用之间交换《明日方舟》和�
 | `export_app_version` | `string` | ✓ | 导出档案的应用版本号 |
 | `export_timestamp` | `int` | ✓ | 导出时间，以毫秒为单位的 Unix 时间戳 |
 
-同一主版本下的各次版本须保持向后兼容。不同主版本的档案按各自版本的规定解读。
+同一主版本下的各次版本须保持向后兼容。
 
 ```json
 {
@@ -103,25 +101,14 @@ AKIGF 采用统一的 JSON 格式，供应用之间交换《明日方舟》和�
 | `kid` | `string` | ✓ | 公钥指纹，用于查询公钥 |
 | `value` | `string` | ✓ | 签名值 |
 
-下例以 `…` 代替公钥指纹和签名值。完整的[签名示例](../../examples/akigf-v1.0-signed-example.json)及其[配套公钥](../../examples/keys/akigf-example.json)可用于验证签名。
+下例节选自[签名版档案](../../examples/akigf-v1.0-signed-example.json)，仅列出 `signature` 对象。验证签名时，请使用完整档案及其[配套公钥](../../examples/keys/akigf-example.json)。
 
 ```json
 {
-  "info": {
-    "format": "AKIGF",
-    "version": "v1.0",
-    "export_app": "SomeApp",
-    "export_app_version": "1.0.0",
-    "export_timestamp": 1796436000000
-  },
-  "signature": {
-    "profile": "AKIGF-RSA-PSS-v1",
-    "provider": "some-service",
-    "kid": "…",
-    "value": "…"
-  },
-  "arknights": [],
-  "endfield": []
+  "profile": "AKIGF-RSA-PSS-v1",
+  "provider": "akigf-example",
+  "kid": "RgJhYStSWCRNuw2nTOzwXPXclLPXS_9YLHq1u7cQ0iw",
+  "value": "h7QbzVGMGDN_2Ya8RuJPQDbFM9_9kIZh1mz7CX87qY4WLlbUucHqs_XQ7xhsjarSd3P18ZO1imRH94WwjRs5JtEgiKU0e8uUKB_h4K1TZKp_HK1WXJtl-4YzUkSgOp4UZXD2W8_uZkiVN2dNeD7pQFMKhmkKf_L-HHljqa-Sco7CGCe-wHRP_IrqdMfpAzcZLwLlHem54AwsGNF5VGWs3rbsh3eTt3PZMCFdu5nC-lqpM37olIqcsNgIKUqVt8wEu-AWUCrvH2AmA4E3IwleTGq0Sgi2CMYCZ7-58PxGQ-Tw8M_34m7p7n1YQo2lH7_dslL89E2uJORPO3QOkr_HDs8j1NQGx5s3bqLVB2yoMbpOVIcuzQisDpEadvCy1vRzdoBfBwOP6d7NRWcrsSGaitoFkXFYF8-3DIchKoHpmsY4pDfbPdVAb_nDW4G86-MkDQukFuZXYfGSGVFzu52IJsb-qwP2kLBK-Id2jOyiy3qpLiKwl9kWhjF1Gb0M2dIX"
 }
 ```
 
@@ -403,17 +390,17 @@ AKIGF 采用统一的 JSON 格式，供应用之间交换《明日方舟》和�
 1. 在 `signature` 中填写以下三个字段，暂不写入 `value`。
    - `profile` 固定为 `AKIGF-RSA-PSS-v1`。
    - `provider` 为 AKIGF 分配的提供方 ID。长度为 1 至 64 个字符，仅限小写英文字母、数字和连字符，首尾须为字母或数字。
-   - `kid` 为公钥指纹。先对公钥的 `SubjectPublicKeyInfo` 结构进行 DER 编码，计算编码结果的 SHA-256 摘要，再将摘要编码为不带填充的 Base64url 字符串。
+   - `kid` 为公钥指纹。对公钥的 `SubjectPublicKeyInfo` 结构进行 DER 编码，计算编码结果的 SHA-256 摘要，再以不带填充的 Base64url 编码表示该摘要，所得字符串共 43 个字符。
 2. 按 [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785)（JCS）对整份档案进行规范化，将结果编码为 UTF-8 字节序列。
 3. 依次拼接前缀 `AKIGF-RSA-PSS-v1`、一个换行符（`0x0A`）和第 2 步生成的字节序列，得到待签名内容。
 4. 使用私钥对上述内容签名。签名算法为 PS256（RSA-PSS），摘要算法为 SHA-256，掩码生成函数为 MGF1-SHA-256，盐长度为 32 字节。
-5. 将签名值编码为不带填充的 Base64url 字符串，写入 `signature.value`。
+5. 将签名值编码为不带填充的 Base64url 字符串，写入 `signature.value`。使用 2048、3072 或 4096 位密钥时，字符串长度分别为 342、512 和 683 个字符。
 
-[第 2.3 节](#23-签名-signature)所示档案的待签名内容如下，其中 `…` 代表公钥指纹。
+以两款游戏的账号列表均为空的档案为例，待签名内容如下。
 
 ```text
 AKIGF-RSA-PSS-v1
-{"arknights":[],"endfield":[],"info":{"export_app":"SomeApp","export_app_version":"1.0.0","export_timestamp":1796436000000,"format":"AKIGF","version":"v1.0"},"signature":{"kid":"…","profile":"AKIGF-RSA-PSS-v1","provider":"some-service"}}
+{"arknights":[],"endfield":[],"info":{"export_app":"SomeApp","export_app_version":"1.0.0","export_timestamp":1796436000000,"format":"AKIGF","version":"v1.0"},"signature":{"kid":"RgJhYStSWCRNuw2nTOzwXPXclLPXS_9YLHq1u7cQ0iw","profile":"AKIGF-RSA-PSS-v1","provider":"akigf-example"}}
 ```
 
 调整缩进或对象中字段的排列顺序不影响规范化结果。增删字段、修改字段值或调整数组元素的顺序，都会改变待签名内容。

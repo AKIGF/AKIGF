@@ -15,7 +15,7 @@
 | Licensing | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the specification, [MIT](https://opensource.org/license/mit) for the JSON Schema and examples |
 
 > [!IMPORTANT]
-> AKIGF is a community-led open standard. It is neither affiliated with nor endorsed by Hypergryph or GRYPHLINE. The names *Arknights* and *Arknights: Endfield* and the related game data belong to their respective rights holders.
+> AKIGF is a community-led open standard. It is not affiliated with Hypergryph or GRYPHLINE. The names *Arknights* and *Arknights: Endfield* and the related game data belong to their respective rights holders.
 
 ## 1 Overview
 
@@ -352,7 +352,7 @@ For gifts, use the `rarity` from the original record. If the record gives no sta
 
 ### 5.1 New game content
 
-A file may include new banners, fields and values as soon as a game introduces them. On subsequent exports, we recommend preserving unrecognized fields and values as received.
+A file may include new banners, fields and values as soon as a game introduces them.
 
 | Addition | How to represent it | Example |
 |---|---|---|

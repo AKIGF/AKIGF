@@ -133,7 +133,7 @@ For a partial export, listing the selected games, accounts and record counts let
 
 ## Disclaimer
 
-AKIGF is neither affiliated with nor endorsed by Hypergryph or GRYPHLINE. The names *Arknights* and *Arknights: Endfield* and the related game data belong to their respective rights holders.
+AKIGF is not affiliated with Hypergryph or GRYPHLINE. The names *Arknights* and *Arknights: Endfield* and the related game data belong to their respective rights holders.
 
 ## Licensing
 

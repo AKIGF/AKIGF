@@ -47,8 +47,6 @@ Signature verification is optional. Only trusted online services issue signed fi
 
 An AKIGF file is a UTF-8 encoded JSON document without a byte order mark (BOM). Keys within an object must be unique. Fields may appear in any order.
 
-A file contains no login or query credentials, including those embedded in URLs.
-
 ### 2.1 Top-level fields `Akigf`
 
 Each game has its own account list. Accounts may appear in any order. For records from other games, see [Section 5.1](#51-new-game-content).
@@ -72,7 +70,7 @@ An export may cover selected games, accounts or records. Unless otherwise specif
 | `export_app_version` | `string` | ✓ | Version of the app that exported the file |
 | `export_timestamp` | `int` | ✓ | Export time as a Unix timestamp in milliseconds |
 
-Minor versions within the same major version must remain backward compatible. Files from different major versions follow their respective specifications.
+Minor versions within the same major version must remain backward compatible.
 
 ```json
 {
@@ -103,25 +101,14 @@ In a signed file, `signature` has four required fields. With [`AKIGF-RSA-PSS-v1`
 | `kid` | `string` | ✓ | Public key fingerprint used to look up the key |
 | `value` | `string` | ✓ | Signature value |
 
-In the example below, `…` stands for the public key fingerprint and the signature value. To verify the example signature, use the [complete signed file](../../examples/akigf-v1.0-signed-example.json) and its [public key](../../examples/keys/akigf-example.json).
+The following excerpt shows the `signature` object from the [signed example](../../examples/akigf-v1.0-signed-example.json). To verify the signature, use the complete file and its [public key](../../examples/keys/akigf-example.json).
 
 ```json
 {
-  "info": {
-    "format": "AKIGF",
-    "version": "v1.0",
-    "export_app": "SomeApp",
-    "export_app_version": "1.0.0",
-    "export_timestamp": 1796436000000
-  },
-  "signature": {
-    "profile": "AKIGF-RSA-PSS-v1",
-    "provider": "some-service",
-    "kid": "…",
-    "value": "…"
-  },
-  "arknights": [],
-  "endfield": []
+  "profile": "AKIGF-RSA-PSS-v1",
+  "provider": "akigf-example",
+  "kid": "RgJhYStSWCRNuw2nTOzwXPXclLPXS_9YLHq1u7cQ0iw",
+  "value": "h7QbzVGMGDN_2Ya8RuJPQDbFM9_9kIZh1mz7CX87qY4WLlbUucHqs_XQ7xhsjarSd3P18ZO1imRH94WwjRs5JtEgiKU0e8uUKB_h4K1TZKp_HK1WXJtl-4YzUkSgOp4UZXD2W8_uZkiVN2dNeD7pQFMKhmkKf_L-HHljqa-Sco7CGCe-wHRP_IrqdMfpAzcZLwLlHem54AwsGNF5VGWs3rbsh3eTt3PZMCFdu5nC-lqpM37olIqcsNgIKUqVt8wEu-AWUCrvH2AmA4E3IwleTGq0Sgi2CMYCZ7-58PxGQ-Tw8M_34m7p7n1YQo2lH7_dslL89E2uJORPO3QOkr_HDs8j1NQGx5s3bqLVB2yoMbpOVIcuzQisDpEadvCy1vRzdoBfBwOP6d7NRWcrsSGaitoFkXFYF8-3DIchKoHpmsY4pDfbPdVAb_nDW4G86-MkDQukFuZXYfGSGVFzu52IJsb-qwP2kLBK-Id2jOyiy3qpLiKwl9kWhjF1Gb0M2dIX"
 }
 ```
 
@@ -403,17 +390,17 @@ The signing service uses a 2048-, 3072- or 4096-bit RSA key. After key rotation,
 1. Set the following three fields in `signature`, leaving `value` absent for now.
    - Set `profile` to `AKIGF-RSA-PSS-v1`.
    - Set `provider` to the provider ID assigned by AKIGF. The ID is 1 to 64 characters long and contains only lowercase ASCII letters, digits and hyphens. It must begin and end with a letter or digit.
-   - Set `kid` to the public key fingerprint. Encode the public key’s `SubjectPublicKeyInfo` structure in DER, compute the SHA-256 digest of those bytes and encode the digest as unpadded Base64url.
+   - Set `kid` to the public key fingerprint. Encode the public key’s `SubjectPublicKeyInfo` structure in DER, compute the SHA-256 digest of those bytes and encode the digest as a 43-character unpadded Base64url string.
 2. Canonicalize the entire file according to [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) (JCS) and encode the result as UTF-8 bytes.
 3. Concatenate the prefix `AKIGF-RSA-PSS-v1`, a single line feed (`0x0A`) and the bytes from step 2, in that order. The result is the input to the signature algorithm.
 4. Sign that input with the private key using PS256 (RSA-PSS), SHA-256, MGF1 with SHA-256 and a 32-byte salt.
-5. Encode the signature as unpadded Base64url and write it to `signature.value`.
+5. Encode the signature as unpadded Base64url and write it to `signature.value`. For 2048-, 3072- and 4096-bit keys, the encoded signature is 342, 512 and 683 characters long, respectively.
 
-For the file in [Section 2.3](#23-signature-signature), the input to the signature algorithm is shown below. The ellipsis (`…`) stands for the public key fingerprint.
+The following example shows the input to the signature algorithm for a file with empty account lists for both games.
 
 ```text
 AKIGF-RSA-PSS-v1
-{"arknights":[],"endfield":[],"info":{"export_app":"SomeApp","export_app_version":"1.0.0","export_timestamp":1796436000000,"format":"AKIGF","version":"v1.0"},"signature":{"kid":"…","profile":"AKIGF-RSA-PSS-v1","provider":"some-service"}}
+{"arknights":[],"endfield":[],"info":{"export_app":"SomeApp","export_app_version":"1.0.0","export_timestamp":1796436000000,"format":"AKIGF","version":"v1.0"},"signature":{"kid":"RgJhYStSWCRNuw2nTOzwXPXclLPXS_9YLHq1u7cQ0iw","profile":"AKIGF-RSA-PSS-v1","provider":"akigf-example"}}
 ```
 
 Changes to indentation or the order of object fields leave the canonical form unchanged. Adding or removing fields, changing field values or reordering array elements changes the input to the signature algorithm.

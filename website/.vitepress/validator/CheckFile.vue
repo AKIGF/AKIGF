@@ -146,7 +146,7 @@ async function openFile(files: FileList | null) {
             <code>{{ result.path }}</code>
             <div>{{ result.message }}</div>
           </template>
-          <template v-else-if="hints.length">
+          <template v-if="hints.length">
             <code class="paths">{{ hints.map(hint => hint.path).join('\n') }}</code>
             <div>{{ hints[0].message }}<span v-if="hints.length > 1">{{ ui.locations(hints.length) }}</span></div>
           </template>

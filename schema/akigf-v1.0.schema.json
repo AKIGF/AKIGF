@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "SPDX-License-Identifier: MIT。AKIGF v1.0（草案）的结构定义。本文件规定字段名、类型和必填条件。字段含义见标准正文。档案中不含登录或查询凭据，也不含带有此类凭据的网址，见第 2 节。",
+  "$comment": "SPDX-License-Identifier: MIT。AKIGF v1.0（草案）的结构定义。本文件规定字段名、类型和必填条件。字段含义见标准正文。",
   "title": "Akigf",
   "description": "AKIGF 档案。每款游戏对应一个顶层键。可按游戏、账号或记录选择导出范围。",
   "type": "object",
@@ -20,7 +20,7 @@
         "format": { "description": "格式名称，固定为 AKIGF", "const": "AKIGF" },
         "version": {
           "description": "格式版本号，采用 v{主版本}.{次版本} 格式，如 v1.0",
-          "$comment": "同一主版本下的各次版本须保持向后兼容。不同主版本的档案按各自版本的规定解读，见第 2.2 节。",
+          "$comment": "同一主版本下的各次版本须保持向后兼容，见第 2.2 节。",
           "type": "string",
           "pattern": "^v1\\.(0|[1-9][0-9]*)$"
         },
@@ -40,7 +40,15 @@
         "value": { "$ref": "#/$defs/Text", "description": "签名值" }
       },
       "if": { "required": ["profile"], "properties": { "profile": { "const": "AKIGF-RSA-PSS-v1" } } },
-      "then": { "maxProperties": 4 }
+      "then": {
+        "maxProperties": 4,
+        "$comment": "kid 为 32 字节，value 为 256、384 或 512 字节。使用不带填充的 Base64url 编码时，末字符未使用的位均为 0。",
+        "properties": {
+          "provider": { "type": "string", "pattern": "^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$" },
+          "kid": { "type": "string", "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$" },
+          "value": { "type": "string", "pattern": "^([A-Za-z0-9_-]{341}[AQgw]|[A-Za-z0-9_-]{512}|[A-Za-z0-9_-]{682}[AEIMQUYcgkosw048])$" }
+        }
+      }
     },
 
     "ArknightsAccount": {

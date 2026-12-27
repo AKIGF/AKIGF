@@ -29,8 +29,25 @@ async function current(sha, id) {
   return s?.state === 'pending' && s.id === id && s.target_url === `${web}/actions/runs/${GITHUB_RUN_ID}`
 }
 
+// 来自分支仓库的构建事件不一定带有 PR 编号。只认 GitHub 返回的当前提交和目标分支。
+async function inspectBuild() {
+  const run = event.workflow_run
+  requireThat(run.event === 'pull_request' && run.path === '.github/workflows/website.yml' &&
+    /^[a-f0-9]{40}$/.test(run.head_sha), 'Expected a pull request build')
+  const matches = []
+  for await (const pr of pages('pulls?state=open&base=main')) {
+    if (pr.head.sha === run.head_sha) matches.push(pr.number)
+  }
+  if (!matches.length) return
+  if (matches.length > 1) {
+    await status(run.head_sha, 'failure', 'More than one open pull request uses this commit. Submit a distinct revision.')
+    return
+  }
+  const pr = await pull(matches[0])
+  if (pr.head.sha === run.head_sha) await inspect(pr)
+}
+
 async function inspect(pr) {
-  if (!dispatch && event.pull_request.head.sha !== pr.head.sha) return
   if (pr.state !== 'open' && !(dispatch && pr.merged)) return
   const sha = pr.head.sha
   const pending = await status(sha, 'pending', 'Checking signing changes')
@@ -84,7 +101,8 @@ try {
   requireThat(GITHUB_RUN_ATTEMPT === '1', 'Use Run workflow with the PR number to start a new review')
   if (process.argv[2] === 'finish') await finish()
   else if (['issues', 'issue_comment'].includes(GITHUB_EVENT_NAME)) await invalidate()
-  else await inspect(await pull(dispatch ? Number(event.inputs.pull_request) : event.pull_request.number))
+  else if (dispatch) await inspect(await pull(Number(event.inputs.pull_request)))
+  else await inspectBuild()
 } catch (error) {
   // 解析错误可能包含来自 PR 的内容，不将其作为工作流命令输出。
   console.error('Signing review failed:', JSON.stringify(error.message))

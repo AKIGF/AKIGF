@@ -40,7 +40,7 @@ async function verifyMerge(pr, before, after) {
   const run = checkStatus(await latest(pr.head.sha), review)
   const workflow = await api(`actions/runs/${run}`)
   requireThat(workflow.path === '.github/workflows/signing-review.yml' && workflow.run_attempt === 1 &&
-    ['pull_request_target', 'workflow_dispatch'].includes(workflow.event), 'Unexpected signing workflow')
+    ['workflow_run', 'workflow_dispatch'].includes(workflow.event), 'Unexpected signing workflow')
   await approvals(run, review.applicant)
   summary(`Verified [#${pr.number}](${web}/pull/${pr.number}) against [the review](${web}/actions/runs/${run}).`)
 }

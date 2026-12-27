@@ -30,7 +30,7 @@ home:
   notice:
     title: Disclaimer
     text:
-      - AKIGF is neither affiliated with nor endorsed by Hypergryph or GRYPHLINE.
+      - AKIGF is not affiliated with Hypergryph or GRYPHLINE.
       - "The names Arknights and Arknights: Endfield and related game data belong to their respective rights holders."
 ---
 

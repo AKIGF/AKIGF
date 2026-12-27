@@ -35,11 +35,11 @@ The maintainers may ask the applicant to demonstrate how the service handles the
 
 ## Review and publication
 
-At least two maintainers must independently approve an initial registration, an expanded signing scope, a new or replacement key, a transfer of service ownership or the reinstatement of signing authorization. Applicants and anyone with a conflict of interest must recuse themselves. Reviewers must reconfirm their decisions if the application changes during review.
+After verifying a request, maintainers submit a pull request to update the [public key directory](../../website/en/keys.md) or link an app to a signing service. Include the issue number on a separate line in the pull request description, for example `Signing-Request: #123`.
 
-Once the maintainers verify a request, they update the [public key directory](../../website/en/keys.md) through a pull request. Changes take effect upon approval. The provider ID (`provider`) uniquely identifies a signing service. It stays the same when the service changes its URL or key and is never reassigned after the service closes.
+At least two members of the Signing Reviewers team must independently approve these changes before the pull request can be merged. Applicants and anyone with a conflict of interest must recuse themselves. Each reviewer records their decision in the `Signing review` workflow on GitHub Actions. Changes to the application materials, the pull request description or the proposed changes require a new review.
 
-The maintainers verify the relationship between an app and a signing service before listing it. A matching name or URL alone is insufficient to establish that they belong to the same service.
+The provider ID (`provider`) uniquely identifies a signing service. It stays the same when the service changes its URL or key and is never reassigned after the service closes. A matching name or URL alone cannot establish that an app belongs to the same service.
 
 Applications, review decisions and changes are published in the corresponding issues and pull requests. Each decision must specify its effective date, the provider ID, the approved games and format versions, the relevant public key fingerprints, the outcome and the reasons for it.
 
@@ -63,6 +63,6 @@ Successful verification establishes that the signature matches the file contents
 
 If a signing service discovers that a private key has been exposed or is no longer under its control, it must immediately stop using that key and request revocation of the corresponding public key. A file’s export timestamp cannot establish that the file was signed before the public key was revoked.
 
-If evidence suggests impersonation, unauthorized signing or key exposure, the maintainers may suspend signing authorization as a precaution and record their reasons. If the maintainers confirm that a private key has been exposed, they must immediately revoke the corresponding public key. A temporary service outage alone is insufficient grounds for revocation.
+If evidence suggests impersonation, unauthorized signing or key exposure, maintainers may request suspension of signing authorization and state their reasons. If a private key is confirmed to have been exposed, maintainers must immediately request revocation of the corresponding public key. These requests take priority and still require independent approval from two reviewers. A temporary service outage alone is insufficient grounds for revocation.
 
-After emergency action, at least two maintainers without conflicts of interest review the case and publish the outcome. A signing service may dispute the decision by adding information to the original request or opening a separate review request. The service must obtain renewed approval before it can resume signing.
+A signing service may dispute the decision by adding information to the original request or opening a separate review request. The service must obtain renewed approval before it can resume signing.

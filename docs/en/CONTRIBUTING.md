@@ -39,7 +39,9 @@ If an official API returns a field or value missing from [Appendix A](appendix-a
 
 Submit a pull request with the app’s name, link, a short description, supported games and format versions. You can also include an icon. The app list is available in [Chinese](../../website/zh/apps.md) and [English](../../website/en/apps.md).
 
-The app list automatically adds the `Signed` label to a format version when the app’s online service can sign files of that version.
+Before listing an app, maintainers check the Chinese and English entries and verify that the app can import and export files for each listed game. They also check the in-app statement and website link described in [Declaring support](akigf-v1.0.md#13-declaring-support).
+
+An app can be listed without signing authorization. Once [reviewers](signing.md#review-and-publication) confirm the app’s relationship with a signing service, the app list automatically displays `Signed` for each format version the service can currently sign.
 
 ## Registering a public key
 

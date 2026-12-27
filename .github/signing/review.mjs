@@ -1,4 +1,5 @@
 import { appendFileSync, readFileSync } from 'node:fs'
+import { setTimeout as delay } from 'node:timers/promises'
 import { approvals, evaluate, latest, pages, proposal, pull, readSnapshot, reviewEnvironments, status, summary, web } from './github.mjs'
 import { decision, requestNumber, requireThat } from './policy.mjs'
 
@@ -25,20 +26,36 @@ function changes(pr) {
 }
 
 async function current(sha, id) {
-  const s = await latest(sha)
-  return s?.state === 'pending' && s.id === id && s.target_url === `${web}/actions/runs/${GITHUB_RUN_ID}`
+  // 新状态写入后，列表查询可能暂时仍返回旧值。较新的审核一旦出现，旧任务不得覆盖它。
+  requireThat(Number.isSafeInteger(id) && id > 0, 'Missing status identifier')
+  for (const ms of [0, 500, 1000, 2000, 4000, 8000]) {
+    if (ms) await delay(ms)
+    const s = await latest(sha)
+    if (s && s.id > id) return false
+    if (s?.id === id) {
+      requireThat(s.state === 'pending' && s.target_url === `${web}/actions/runs/${GITHUB_RUN_ID}`,
+        'Status does not match this workflow run')
+      return true
+    }
+    console.log(`Waiting for GitHub to list status ${id} (latest: ${s?.id ?? 'none'}).`)
+  }
+  throw new Error('GitHub has not returned the new signing status. Start another review.')
 }
 
 // 来自分支仓库的构建事件不一定带有 PR 编号。只认 GitHub 返回的当前提交和目标分支。
 async function inspectBuild() {
   const run = event.workflow_run
-  requireThat(run.event === 'pull_request' && run.path === '.github/workflows/website.yml' &&
+  requireThat(run.event === 'pull_request' && run.workflow_id === 470032491 &&
+    (!run.path || run.path === '.github/workflows/website.yml') &&
     /^[a-f0-9]{40}$/.test(run.head_sha), 'Expected a pull request build')
   const matches = []
   for await (const pr of pages('pulls?state=open&base=main')) {
     if (pr.head.sha === run.head_sha) matches.push(pr.number)
   }
-  if (!matches.length) return
+  if (!matches.length) {
+    summary('The build no longer matches an open pull request to main.')
+    return
+  }
   if (matches.length > 1) {
     await status(run.head_sha, 'failure', 'More than one open pull request uses this commit. Submit a distinct revision.')
     return

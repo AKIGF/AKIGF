@@ -1,0 +1,99 @@
+name: Signing review
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]
+  issues:
+    types: [edited, deleted, transferred]
+  issue_comment:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Pull request number
+        type: number
+        required: true
+
+permissions: {}
+
+jobs:
+  inspect:
+    if: >-
+      github.repository == 'AKIGF/AKIGF' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'issue_comment' ||
+        (!github.event.issue.pull_request && github.event.comment.user.id == github.event.issue.user.id))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: &review-permissions
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+      statuses: write
+    outputs:
+      review: ${{ steps.inspect.outputs.review }}
+      number: ${{ steps.inspect.outputs.number }}
+      sha: ${{ steps.inspect.outputs.sha }}
+      pending: ${{ steps.inspect.outputs.pending }}
+    steps:
+      # 只运行 main 上的代码。PR 内容仅按数据读取，禁止检出或执行 PR 分支。
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - &dependencies
+        run: npm ci --prefix .github/signing --ignore-scripts --no-audit --no-fund
+      - id: inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/signing/review.mjs inspect
+
+  first:
+    needs: inspect
+    if: needs.inspect.outputs.review != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    environment:
+      name: signing-review-1
+      deployment: false
+    steps:
+      - run: echo 'First review recorded.'
+
+  second:
+    needs: first
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    environment:
+      name: signing-review-2
+      deployment: false
+    steps:
+      - run: echo 'Second review recorded.'
+
+  verify:
+    needs: [inspect, first, second]
+    if: always() && needs.inspect.result == 'success' && needs.inspect.outputs.review != ''
+    permissions: *review-permissions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - *node
+      - *dependencies
+      - name: Verify reviewers and request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.inspect.outputs.number }}
+          SHA: ${{ needs.inspect.outputs.sha }}
+          REVIEW: ${{ needs.inspect.outputs.review }}
+          PENDING: ${{ needs.inspect.outputs.pending }}
+          FIRST: ${{ needs.first.result }}
+          SECOND: ${{ needs.second.result }}
+        run: node .github/signing/review.mjs finish

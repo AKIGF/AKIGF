@@ -47,25 +47,26 @@ Run these commands from `website/`.
 
 ### 1. Add your app’s details
 
-Add matching Chinese and English entries to `apps.list` at the top of [`website/zh/apps.md`](website/zh/apps.md) and [`website/en/apps.md`](website/en/apps.md), respectively.
+All apps are listed in [`website/app-list.json`](website/app-list.json), which the Chinese and English pages share.
 
-If the list is empty, replace the entire `list: []` line with the example below. Keep the indentation and replace the sample values with your app’s details. If the list already contains other apps, append only the entry starting with `- name` under `list`.
+Append the entry below to `apps` and replace the sample values with your app’s details. Separate it from the previous entry with a comma.
 
-```yaml
-  list:
-    - name: Example App
-      about: Windows, macOS
-      formats: ["AKIGF v1.0"]
-      games: [arknights, endfield]
-      link: https://example.org/
+```json
+{
+  "name": "Example App",
+  "about": { "zh": "Windows、macOS", "en": "Windows, macOS" },
+  "formats": ["AKIGF v1.0"],
+  "games": ["arknights", "endfield"],
+  "link": "https://example.org/"
+}
 ```
 
 All fields below except `icon` are required.
 
 | Field | Description |
 |---|---|
-| `name` | App name |
-| `about` | A brief description. You can list just the platforms, such as “Windows, macOS” or “Web” |
+| `name` | App name. If it differs between Chinese and English, enter both in the same way as `about` |
+| `about` | A brief description in Chinese (`zh`) and English (`en`). You can list just the platforms, such as “Windows, macOS” or “Web” |
 | `formats` | Supported format versions, such as `AKIGF v1.0`, listed from newest to oldest |
 | `games` | Games for which the app can import and export files. Use `arknights` for *Arknights* and `endfield` for *Arknights: Endfield* |
 | `link` | URL of the app’s website or code repository |

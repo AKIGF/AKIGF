@@ -77,7 +77,6 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - run: npm ci --prefix .github/signing --ignore-scripts --no-audit --no-fund
       - name: Verify signing changes since the last deployment
         env:
           GH_TOKEN: ${{ github.token }}

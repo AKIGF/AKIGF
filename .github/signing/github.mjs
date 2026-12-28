@@ -43,7 +43,9 @@ export function git(...args) {
 export function readSnapshot(sha) {
   requireThat(/^[a-f0-9]{40}$/.test(sha), 'Invalid commit identifier')
   return snapshot(path => {
-    requireThat(git('ls-tree', sha, '--', path).startsWith('100644 blob '), `Expected a regular file at ${path}`)
+    const entry = git('ls-tree', sha, '--', path)
+    if (!entry) return undefined
+    requireThat(entry.startsWith('100644 blob '), `Expected a regular file at ${path}`)
     return git('show', `${sha}:${path}`)
   })
 }
@@ -56,7 +58,7 @@ export async function pull(number) {
   return pr
 }
 
-// 仅从本仓库的 PR 引用读取三个固定文件。工作区始终使用 main 上的审核代码。
+// 仅从本仓库的 PR 引用读取两个固定文件。工作区始终使用 main 上的审核代码。
 export function proposal(pr) {
   git('fetch', '--quiet', '--no-tags', '--no-recurse-submodules',
     `${web}.git`, `refs/pull/${pr.number}/head`)

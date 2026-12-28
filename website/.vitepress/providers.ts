@@ -1,22 +1,25 @@
 import { existsSync, readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
+import appList from '../app-list.json'
 import directory from '../providers.json'
-import { createDirectory, type App, type Provider } from './directory'
+import { checkApps, createDirectory, localize, type App, type Provider } from './directory'
 
 // 预览资料不随站点分发。构建正式页面时不读取该文件，已有签发方时也不混用示例公钥。
-type Preview = { providers: Provider[] } & Record<'zh' | 'en', { apps: App[]; appNotice: string; keyNotice: string }>
+type Preview = { providers: Provider[]; apps: App[] } & Record<'zh' | 'en', { appNotice: string; keyNotice: string }>
 const previewFile = new URL('../../drafts/preview/directory.json', import.meta.url)
 const preview: Preview | undefined =
   process.env.NODE_ENV !== 'production' && !directory.providers.length && existsSync(previewFile)
     ? JSON.parse(readFileSync(previewFile, 'utf8'))
     : undefined
 const { markSigned, withApps, files } = createDirectory(preview?.providers ?? directory.providers)
-export { markSigned, withApps }
+checkApps(appList.apps)
+const apps = markSigned([...appList.apps, ...(preview?.apps ?? [])])
 
-export function listings(apps: App[], file: string) {
-  const sample = preview?.[file.startsWith('en/') ? 'en' : 'zh']
-  if (!sample) return { list: apps }
-  return { list: [...apps, ...sample.apps], appNotice: sample.appNotice, keyNotice: sample.keyNotice }
+/** 应用页和公钥目录使用同一份列表 */
+export function listings(page: string) {
+  const lang = page.startsWith('en/') ? 'en' : 'zh'
+  const list = localize(apps, lang)
+  return { list, providers: withApps(list), ...preview?.[lang] }
 }
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`

@@ -1,4 +1,3 @@
-import { isDeepStrictEqual as equal } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { api, approvals, evaluate, git, latest, pages, pull, readSnapshot, summary, web } from './github.mjs'
 import { changeKind, decision, requireThat } from './policy.mjs'
@@ -49,7 +48,7 @@ export async function verifyRange(base, head, verify = verifyMerge, find = merge
   const initial = readSnapshot(base)
   let after = readSnapshot(head)
   git('merge-base', '--is-ancestor', base, head)
-  if (equal(initial, after)) return
+  if (changeKind(initial, after) === 'none') return
   // 按 PR 追溯，避免把一次变基合并中的多次提交当作多份申请。
   while (head !== base) {
     const pr = await find(head)

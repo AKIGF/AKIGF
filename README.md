@@ -47,25 +47,26 @@ npm ci
 
 ### 1. 填写应用资料
 
-在 [`website/zh/apps.md`](website/zh/apps.md) 和 [`website/en/apps.md`](website/en/apps.md) 开头的 `apps.list` 中分别填写中英文资料，两份内容须对应。
+应用资料统一填写在 [`website/app-list.json`](website/app-list.json) 中，由中英文页面共用。
 
-列表为空时，将 `list: []` 整行替换为以下示例，保留缩进并按应用实际情况修改各字段。已有其他应用时，只需在 `list` 下追加以 `- name` 开头的条目。
+在 `apps` 末尾追加以下条目，按应用实际情况修改各字段。相邻条目之间以英文逗号分隔。
 
-```yaml
-  list:
-    - name: 示例应用
-      about: Windows、macOS
-      formats: ["AKIGF v1.0"]
-      games: [arknights, endfield]
-      link: https://example.org/
+```json
+{
+  "name": "示例应用",
+  "about": { "zh": "Windows、macOS", "en": "Windows, macOS" },
+  "formats": ["AKIGF v1.0"],
+  "games": ["arknights", "endfield"],
+  "link": "https://example.org/"
+}
 ```
 
 除 `icon` 外，以下字段均须填写。
 
 | 字段 | 说明 |
 |---|---|
-| `name` | 应用名称 |
-| `about` | 简介，可只写运行平台，如「Windows、macOS」或「网页」 |
+| `name` | 应用名称。中英文名称不同时，按 `about` 的写法分别填写 |
+| `about` | 简介，以 `zh` 和 `en` 分别填写中文和英文。可只写运行平台，如「Windows、macOS」或「网页」 |
 | `formats` | 支持的格式版本，如 `AKIGF v1.0`。多个版本按从新到旧的顺序排列 |
 | `games` | 可导入和导出档案的游戏，取值为 `arknights`（明日方舟）、`endfield`（终末地） |
 | `link` | 应用官网或代码仓库的地址 |

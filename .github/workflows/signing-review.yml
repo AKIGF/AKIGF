@@ -51,8 +51,6 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - &dependencies
-        run: npm ci --prefix .github/signing --ignore-scripts --no-audit --no-fund
       - id: inspect
         env:
           GH_TOKEN: ${{ github.token }}
@@ -88,7 +86,6 @@ jobs:
     steps:
       - *checkout
       - *node
-      - *dependencies
       - name: Verify reviewers and request
         env:
           GH_TOKEN: ${{ github.token }}

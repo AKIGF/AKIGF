@@ -1,8 +1,0 @@
-{
-  "name": "akigf-signing-review",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "yaml": "2.9.1"
-  }
-}

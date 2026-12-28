@@ -20,16 +20,53 @@ interface RegisteredKey {
   verify_only?: boolean
 }
 
+type Lang = 'zh' | 'en'
+type Text = Record<Lang, string>
+
+/** 应用资料，中英文页面共用。名称在两种语言中相同时只写一次 */
 export interface App {
-  name: string
+  name: string | Text
+  about: Text
   formats: string[]
-  provider?: string
+  games: string[]
+  link: string
   icon?: string
-  link?: string
+  provider?: string
 }
 
-function check(right: boolean, problem: string): asserts right {
-  if (!right) throw new Error(`website/providers.json：${problem}`)
+const nameIn = ({ name }: App, lang: Lang) => typeof name === 'string' ? name : name?.[lang]
+
+/** 按页面的语言取用名称和简介 */
+export function localize(apps: App[], lang: Lang) {
+  return apps.map((app) => ({ ...app, name: nameIn(app, lang), about: app.about[lang] }))
+}
+
+function check(right: boolean, problem: string, file = 'website/providers.json'): asserts right {
+  if (!right) throw new Error(`${file}：${problem}`)
+}
+
+const nonBlank = (value: unknown) => typeof value === 'string' && !!value.trim()
+const bilingual = (value: Text | string) => typeof value === 'object' && nonBlank(value?.zh) && nonBlank(value?.en)
+const isFormat = (value: unknown) => typeof value === 'string' && /^AKIGF v\d+\.\d+$/.test(value)
+
+function isLink(link: unknown) {
+  const url = typeof link === 'string' && URL.canParse(link) && new URL(link)
+  return !!url && ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password
+}
+
+export function checkApps(apps: App[]) {
+  for (const [i, app] of apps.entries()) {
+    const { name, about, formats, games, link } = app ?? {}
+    const field = (right: boolean, problem: string) =>
+      check(right, `第 ${i + 1} 个应用的 ${problem}`, 'website/app-list.json')
+    field(nonBlank(name) || bilingual(name), 'name 应填写应用名称。中英文名称不同时，以 zh 和 en 分别填写')
+    field(bilingual(about), 'about 应以 zh 和 en 分别填写中文和英文简介')
+    field(Array.isArray(formats) && formats.length > 0 && formats.every(isFormat),
+      'formats 应填写支持的格式版本，如 AKIGF v1.0。Signed 由网站自动标注')
+    field(Array.isArray(games) && games.length > 0 && games.every((game) => ['arknights', 'endfield'].includes(game)),
+      'games 应填写 arknights 或 endfield')
+    field(isLink(link), 'link 应为应用官网或代码仓库的地址')
+  }
 }
 
 const unique = (list: string[]) => new Set(list).size === list.length
@@ -71,11 +108,10 @@ function checkEntry(entry: Provider) {
   check(Object.keys(entry).every((field) => fields.includes(field)), '签发方条目中含有未定义的字段')
   check(typeof provider === 'string' && /^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$/.test(provider),
     `「${provider}」应为 1 至 64 个小写英文字母、数字或连字符，首尾应为字母或数字`)
-  const url = typeof link === 'string' && URL.canParse(link) && new URL(link)
-  check(!!url && ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password, `「${provider}」的 link 应为官网地址`)
-  check(typeof name === 'string' && !!name.trim(), `「${provider}」缺少服务名称 name`)
+  check(isLink(link), `「${provider}」的 link 应为官网地址`)
+  check(nonBlank(name), `「${provider}」缺少服务名称 name`)
   check(['active', 'stopped', 'suspended', 'withdrawn'].includes(signing), `「${provider}」的 signing 未注明有效的签发状态`)
-  check(Array.isArray(formats) && formats.every((value) => typeof value === 'string' && /^AKIGF v\d+\.\d+$/.test(value)),
+  check(Array.isArray(formats) && formats.every(isFormat),
     `「${provider}」的 formats 应填写获准签发的格式版本，如 AKIGF v1.0。Signed 由网站自动标注`)
   check(unique(formats), `「${provider}」的 formats 含有重复版本`)
   check(Array.isArray(keys) && keys.length > 0, `「${provider}」缺少公钥`)
@@ -100,15 +136,15 @@ export function createDirectory(entries: Provider[]) {
   const byId = new Map(providers.map((entry) => [entry.provider, entry]))
 
   /** 应用网址只用于展示。更换网址或复用域名均不转移签发资格。 */
-  function markSigned<T extends App>(apps: T[], file: string): T[] {
+  function markSigned(apps: App[]): App[] {
     const bound = new Set<string>()
     return apps.map((app) => {
-      if (app.formats.some((value) => /signed/i.test(value)))
-        throw new Error(`${file} 中「${app.name}」不得手填 Signed`)
+      const where = `website/app-list.json 中「${nameIn(app, 'zh')}」`
+      if (app.formats.some((value) => /signed/i.test(value))) throw new Error(`${where}不得手填 Signed`)
       if (app.provider === undefined) return app
       const entry = byId.get(app.provider)
-      if (!entry) throw new Error(`${file} 中「${app.name}」的提供方 ID 未登记`)
-      if (bound.has(app.provider)) throw new Error(`${file} 中「${app.provider}」对应多个应用`)
+      if (!entry) throw new Error(`${where}的提供方 ID 未登记`)
+      if (bound.has(app.provider)) throw new Error(`website/app-list.json 中「${app.provider}」对应多个应用`)
       bound.add(app.provider)
       const formats = app.formats.map((version) => entry.formats.includes(`${version} Signed`) ? `${version} Signed` : version)
       return { ...app, formats }
@@ -116,8 +152,8 @@ export function createDirectory(entries: Provider[]) {
   }
 
   /** 签发服务可以单独登记。未收录应用时，显示目录登记的服务名称。 */
-  function withApps(apps: App[], file: string) {
-    const localized = new Map(markSigned(apps, file).filter((app) => app.provider).map((app) => [app.provider, app]))
+  function withApps(apps: ReturnType<typeof localize>) {
+    const localized = new Map(apps.filter((app) => app.provider).map((app) => [app.provider, app]))
     return providers.map((entry) => {
       const match = localized.get(entry.provider)
       const app = { name: match?.name ?? entry.name, icon: match?.icon, link: entry.link }

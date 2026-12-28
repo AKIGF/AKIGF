@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url'
-import { createContentLoader, defineConfigWithTheme, type DefaultTheme } from 'vitepress'
+import { defineConfigWithTheme, type DefaultTheme } from 'vitepress'
 import { alertTitles, gameSections, pickSections, repoLinks } from './markdown'
-import { appendix, contributing, en, githubSlug, guide, items, pages, routePath, signing, standard, websiteSource } from './pages'
-import { keyFiles, listings, markSigned, withApps } from './providers'
+import { appendix, contributing, en, githubSlug, guide, items, pages, routePath, signing, standard } from './pages'
+import { keyFiles, listings } from './providers'
 import { contributors } from './contributors'
 import { preview } from './preview'
 import { liveSearch, renderForSearch } from './search'
@@ -77,7 +77,7 @@ export default defineConfigWithTheme<DefaultTheme.Config & { legal?: string[]; w
     },
   },
 
-  async transformPageData(page) {
+  transformPageData(page) {
     // 「在 GitHub 上编辑此页」须打开源文件，而非仅含一行 @include 的页面
     page.filePath = pages.get(page.relativePath)?.group.source ?? `website/${page.filePath}`
     if (!page.isNotFound && page.frontmatter.layout !== 'page') {
@@ -87,16 +87,14 @@ export default defineConfigWithTheme<DefaultTheme.Config & { legal?: string[]; w
 
     const { apps } = page.frontmatter
     if (apps) {
-      const { list, appNotice } = listings(apps.list, page.relativePath)
-      return { frontmatter: { ...page.frontmatter, apps: { ...apps, notice: appNotice, list: markSigned(list, page.filePath) } } }
+      const { list, appNotice } = listings(page.relativePath)
+      return { frontmatter: { ...page.frontmatter, apps: { ...apps, notice: appNotice, list } } }
     }
 
     // 已收录的签发方使用同一语言的应用名称和图标
     if (page.relativePath.endsWith('keys.md')) {
-      const file = websiteSource(page.relativePath).replace('keys.md', 'apps.md')
-      const [{ frontmatter }] = await createContentLoader(file).load()
-      const { list, keyNotice } = listings(frontmatter.apps.list, file)
-      return { frontmatter: { ...page.frontmatter, notice: keyNotice, providers: withApps(list, `website/${file}`) } }
+      const { providers, keyNotice } = listings(page.relativePath)
+      return { frontmatter: { ...page.frontmatter, notice: keyNotice, providers } }
     }
   },
 

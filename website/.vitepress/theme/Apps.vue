@@ -7,11 +7,8 @@ import Caption from './Caption.vue'
 import Formats from './Formats.vue'
 import Join from './Join.vue'
 
-const { frontmatter, lang } = useData()
+const { frontmatter } = useData()
 const apps = computed(() => frontmatter.value.apps)
-const requirements = computed(() => lang.value === 'en'
-  ? '/en/standards/akigf-v1.0/overview#13-declaring-support'
-  : '/standards/akigf-v1.0/overview#13-支持声明')
 </script>
 
 <template>
@@ -19,12 +16,6 @@ const requirements = computed(() => lang.value === 'en'
     <Caption page="/apps" />
     <h1>{{ frontmatter.title }}</h1>
     <Join :link="apps.join.link">{{ apps.join.text }}</Join>
-    <div class="important custom-block">
-      <p class="custom-block-title">
-        <a class="text-link" :href="withBase(requirements)">{{ apps.requirements }}</a>
-      </p>
-      <p>{{ apps.statement }}</p>
-    </div>
     <p v-if="apps.notice" class="lead">{{ apps.notice }}</p>
     <p v-if="!apps.list.length" class="empty">{{ apps.empty }}</p>
     <ul v-else>
@@ -66,10 +57,6 @@ const requirements = computed(() => lang.value === 'en'
   color: var(--vp-c-text-2);
   font-size: 15px;
   line-height: 1.8;
-}
-
-.custom-block + .lead {
-  margin-top: 16px;
 }
 
 .empty {

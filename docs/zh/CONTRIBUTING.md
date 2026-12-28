@@ -37,7 +37,7 @@ AKIGF v1.0 草案正在征求意见。欢迎提出修订建议、补充官方接
 
 ## 申请收录应用
 
-请通过 Pull Request 提交应用名称、链接、简介及支持的游戏和格式版本。如有应用图标，可一并提交。应用列表提供[中文](../../website/zh/apps.md)和[英文](../../website/en/apps.md)两个版本。
+请通过 Pull Request 提交应用名称、链接、简介及支持的游戏和格式版本。如有应用图标，可一并提交。应用列表的[中文](../../website/zh/apps.md)和[英文](../../website/en/apps.md)页面共用 [`website/app-list.json`](https://github.com/AKIGF/AKIGF/blob/main/website/app-list.json) 中的资料。
 
 收录前，维护者会核对中英文资料，逐一确认所列游戏的档案均可导入和导出，并检查应用内的[支持声明](akigf-v1.0.md#13-支持声明)和官网链接。
 

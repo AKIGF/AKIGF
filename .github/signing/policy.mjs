@@ -1,40 +1,44 @@
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual as equal } from 'node:util'
-import { parse } from 'yaml'
 import { createDirectory } from '../../website/.vitepress/directory.ts'
 
 const registry = 'website/providers.json'
-const appLists = ['website/zh/apps.md', 'website/en/apps.md']
+const appList = 'website/app-list.json'
 
 export function requireThat(condition, message) {
   if (!condition) throw new Error(message)
 }
 
-// 只解析资料。来自 PR 的 Markdown、脚本和构建配置均不在审核任务中执行。
-function bindings(text, path, directory) {
-  const frontmatter = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text)
-  requireThat(frontmatter, `Missing front matter in ${path}`)
-  const list = parse(frontmatter[1], { merge: true, maxAliasCount: 0 })?.apps?.list
-  requireThat(Array.isArray(list), `Missing apps.list in ${path}`)
-  directory.markSigned(list, path)
-  return list.filter(app => app.provider !== undefined)
+// 只解析资料。来自 PR 的页面、脚本和构建配置均不在审核任务中执行。
+function bindings(text, directory) {
+  // 较早的提交没有这份文件，当时的应用列表均为空。
+  if (text === undefined) return []
+  const apps = JSON.parse(text)?.apps
+  requireThat(Array.isArray(apps), `Missing apps in ${appList}`)
+  directory.markSigned(apps)
+  return apps.filter(app => app.provider !== undefined)
     .map(({ provider, name, link, formats, games }) => ({ provider, name, link, formats, games }))
     .sort((a, b) => a.provider.localeCompare(b.provider))
 }
 
 export function snapshot(read) {
-  const data = JSON.parse(read(registry))
+  const text = read(registry)
+  requireThat(text !== undefined, `Missing ${registry}`)
+  const data = JSON.parse(text)
   requireThat(Array.isArray(data?.providers) && Object.keys(data).length === 1, 'Invalid signing directory')
-  const directory = createDirectory(data.providers)
+  const list = read(appList)
   return {
     providers: data.providers,
-    bindings: appLists.map(path => bindings(read(path), path, directory)),
+    listed: list !== undefined,
+    bindings: bindings(list, createDirectory(data.providers)),
   }
 }
 
 // 所有目录和签发关联的变动均须双人审核，已撤销的公钥不能重新启用。
 export function changeKind(before, after) {
-  if (equal(before, after)) return 'none'
+  // 构建工具会补全扩展名，网站仍可能读取改名后的列表。
+  requireThat(!before.listed || after.listed, `Missing ${appList}`)
+  if (equal(before.providers, after.providers) && equal(before.bindings, after.bindings)) return 'none'
   for (const service of before.providers) {
     const updated = after.providers.find(s => s.provider === service.provider)
     requireThat(updated, 'Keep registered provider IDs in the directory')

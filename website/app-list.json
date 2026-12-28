@@ -1,0 +1,12 @@
+{
+  "apps": [
+    {
+      "name": "ArkRecord",
+      "about": { "zh": "网页，仅支持国服", "en": "Web, mainland China servers only" },
+      "formats": ["AKIGF v1.0"],
+      "games": ["arknights", "endfield"],
+      "link": "https://ark.kaltsit.dev/",
+      "icon": "https://ark.kaltsit.dev/icons/record-128.png"
+    }
+  ]
+}

@@ -47,7 +47,11 @@ let latest: ViewTransition | undefined
 function change(kind: 'page' | 'docs' | 'theme', update: () => Promise<unknown>) {
   if (!document.startViewTransition) return void update()
   html().dataset.transition = moving() ? kind : 'fade'
-  const view = (latest = document.startViewTransition(update))
+  html().dataset.leaving = ''
+  const view: ViewTransition = (latest = document.startViewTransition(() => {
+    if (view === latest) delete html().dataset.leaving // 旧页面的画面已经留存，此后均为新页面
+    return update()
+  }))
   view.ready.catch(() => {}) // 连续点击时，前一次会被跳过，不视为错误
   view.finished.finally(() => {
     if (view === latest) delete html().dataset.transition

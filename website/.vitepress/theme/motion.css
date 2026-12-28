@@ -120,22 +120,17 @@
 }
 
 /*
- * 换页：一条斜边自左至右划过屏幕，左侧为新页面，右侧为旧页面，中间留有一道缝，露出衬于最底层的两道色条。
- * 三者均按同一个 --at（斜边上端的位置）绘制，因此始终相接。色条并非页面中的元素，动画开始之前不会显露。
+ * 换页：一条斜边自左至右划过屏幕，左侧为新页面，右侧为旧页面，中间以两道色条相隔。
+ * 新页面位于最下层，静止不动。旧页面名为 leaving，仅显示斜边右侧的部分：显示范围与色条一同右移，画面则反向移动，因此停在原处。
+ * 全程仅有平移，无须逐帧重绘，多数浏览器可在主线程之外播放，页面繁忙时仍保持流畅。
  */
-
-@property --at {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 9999px;
-}
 
 @keyframes sweep {
   from {
-    --at: -60px;
+    translate: 0;
   }
   to {
-    --at: calc(100vw + 40vh);
+    translate: var(--to);
   }
 }
 
@@ -145,6 +140,11 @@
 }
 
 html:is([data-transition='page'], [data-transition='docs']) {
+  /* 旧页面的画面留存之后，由 motion.ts 移除 data-leaving，新页面沿用默认的名称 root */
+  &[data-leaving] {
+    view-transition-name: leaving;
+  }
+
   .VPNav {
     view-transition-name: nav;
   }
@@ -163,27 +163,49 @@ html:is([data-transition='page'], [data-transition='docs']) {
     view-transition-name: progress;
   }
 
-  /* 蓝 23px，空 14px，黄 23px。渐变方向与斜边垂直，沿该方向的长度为水平宽度的 0.9285 倍 */
-  &::view-transition {
-    background: linear-gradient(
-      111.8deg,
-      #00aef0 calc((var(--at) + 23px) * 0.9285),
-      var(--vp-c-bg) calc((var(--at) + 24px) * 0.9285) calc((var(--at) + 37px) * 0.9285),
-      #ffe500 calc((var(--at) + 38px) * 0.9285)
-    );
-    animation: sweep 0.7s cubic-bezier(0.37, 0, 0.63, 1) both;
-  }
-
-  &::view-transition-old(root) {
-    clip-path: polygon(calc(var(--at) + 60px) 0, 200vw 0, 200vw 200vh, calc(var(--at) + 60px - 80vh) 200vh);
-    animation: none;
-    mix-blend-mode: normal;
+  &::view-transition-group(root) {
+    z-index: -1;
   }
 
   &::view-transition-new(root) {
-    clip-path: polygon(-100vw 0, var(--at) 0, calc(var(--at) - 80vh) 200vh, -100vw 200vh);
     animation: none;
-    mix-blend-mode: normal;
+  }
+
+  &::view-transition-group(leaving),
+  &::view-transition-old(leaving) {
+    animation: sweep 0.7s cubic-bezier(0.37, 0, 0.63, 1) both;
+  }
+
+  /*
+   * 色条：蓝 23px，空 14px，黄 23px。渐变方向与斜边垂直，沿该方向的长度为水平宽度的 0.9285 倍。
+   * 高度略大于屏幕，以涵盖手机的地址栏。静止时位于屏幕左侧之外，动画开始之前不会显露
+   */
+  &::view-transition-group(leaving) {
+    --s: 48vh;
+    --to: calc(100vw + 40vh + 60px);
+    left: calc(-1 * var(--s) - 60px);
+    width: calc(var(--s) + 62px);
+    height: 120vh;
+    background: linear-gradient(
+      111.8deg,
+      transparent calc((var(--s) - 1px) * 0.9285),
+      #00aef0 calc(var(--s) * 0.9285) calc((var(--s) + 23px) * 0.9285),
+      var(--vp-c-bg) calc((var(--s) + 24px) * 0.9285) calc((var(--s) + 37px) * 0.9285),
+      #ffe500 calc((var(--s) + 38px) * 0.9285)
+    );
+  }
+
+  /* 旧页面的显示范围，左侧紧接色条 */
+  &::view-transition-image-pair(leaving) {
+    --right: calc(var(--s) + 100vw + 100px);
+    clip-path: polygon(calc(var(--s) + 60px) 0, var(--right) 0, var(--right) 100%, 60px 100%);
+  }
+
+  /* 旧页面的画面，移动方向与显示范围相反 */
+  &::view-transition-old(leaving) {
+    --to: calc(-100vw - 40vh - 60px);
+    left: calc(var(--s) + 60px);
+    width: auto;
   }
 
   &::view-transition-old(nav) {
@@ -200,6 +222,16 @@ html:is([data-transition='page'], [data-transition='docs']) {
   &::view-transition-group(sidebar-here) {
     animation-duration: 0.5s;
     animation-timing-function: var(--sweep);
+  }
+}
+
+/*
+ * Firefox 中，祖先带有 clip-path 的平移动画仅在主线程播放。旧页面的画面属于此类，其显示范围则不然，两者可能不同步，使旧页面晃动。
+ * 为两者共同的祖先加上裁剪，使其均在主线程播放。-moz-orient 仅有 Firefox 支持，用以识别。
+ */
+@supports (-moz-orient: inline) {
+  html:is([data-transition='page'], [data-transition='docs'])::view-transition {
+    clip-path: inset(0);
   }
 }
 

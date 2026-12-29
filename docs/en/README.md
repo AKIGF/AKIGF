@@ -104,16 +104,26 @@ Within an account, the following primary keys can help identify duplicates.
 | Records | Primary key |
 |---|---|
 | [Arknights · Headhunting](akigf-v1.0.md#32-headhunting-records-arknightsevent) | `gachaTs`, `pos` |
-| [Arknights · Legacy records](akigf-v1.0.md#33-legacy-records-arknightslegacyevent) | `ts`, `pool` |
+| [Arknights · Legacy records](akigf-v1.0.md#33-legacy-records-arknightslegacyevent) | `ts` |
 | [Endfield · Known sequence number](akigf-v1.0.md#45-sequence-numbers-and-record-order) | `record_type`, `seqId` |
 
 If an *Endfield* draw lacks a sequence number, it may be possible to [reconstruct it](akigf-v1.0.md#45-sequence-numbers-and-record-order) from the record type, the original batch’s final draw number and the draw’s position in that batch. In that case, set `seq_id_source` to `batch_end`. If the sequence number cannot be determined or the record type is unknown, set `seqId` to `unknown` and omit `seq_id_source`.
 
 When merging files, we recommend keeping records with `seqId` set to `unknown` as separate entries in their original order unless you can confirm they are duplicates. For example, a single ten-pull can yield the same operator more than once. Matching timestamps, banners and operators alone cannot establish that two records refer to the same draw.
 
+### Compare current and legacy Arknights records
+
+The same pull may appear in both `list` and `legacy_list` with timestamps that differ by one or two seconds. Within an account, you can treat the records in `list` that share a `gachaTs` as one pull and compare it with the legacy records. The record with `pos` set to `0` corresponds to the first entry in `chars`, and the rest follow in order. If all the following conditions hold, you may treat them as the same pull and keep the records in `list`.
+
+- `gachaTs`, truncated to whole seconds, differs from `ts` by no more than 2 seconds.
+- The number of operators is the same, and the operator and star rating match for each draw.
+- If the banner name is known in both sources, the names match.
+
+Match pulls and legacy records one to one, giving preference to the pair closest in time. Similar timestamps alone cannot establish that the records are duplicates. If the times are close but another condition is unmet, or if a ten-pull is incomplete, we recommend keeping both sets of records for the user to confirm.
+
 ### How missing information affects interpretation
 
-A file remains valid when optional fields are absent or `unknown` is used as specified in [Section 4.2](akigf-v1.0.md#42-common-fields-endfieldevent). Missing information may affect record matching and statistics.
+A file remains valid when optional fields are absent or `unknown` is used as specified in [Section 3.3](akigf-v1.0.md#33-legacy-records-arknightslegacyevent) or [Section 4.2](akigf-v1.0.md#42-common-fields-endfieldevent). Missing information may affect record matching and statistics.
 
 | Condition | Effect |
 |---|---|
@@ -122,6 +132,8 @@ A file remains valid when optional fields are absent or `unknown` is used as spe
 | `kind` is `unknown` or unrecognized | It is unclear whether the record counts as a draw. |
 | An *Endfield* headhunting record lacks `isFree` | Free draws that do not count toward the guarantee cannot be identified. The count toward the guarantee may be too high. |
 | An *Arknights* record lacks `category` or an *Endfield* headhunting record lacks `pool_type` | It is unclear which banners share a guarantee counter. |
+| `pool` is `unknown` or omitted in a legacy *Arknights* record | The banner cannot be identified. The count toward the guarantee may be incorrect. |
+| A record lacks `isNew` | It is unclear whether this was a first acquisition, so first acquisitions may be undercounted. |
 
 ### Confirm the scope of an export
 

@@ -58,7 +58,9 @@ AKIGF 采用统一的 JSON 格式，供应用之间交换《明日方舟》和�
 | `arknights` | [`ArknightsAccount[]`](#31-账号-arknightsaccount) | | 明日方舟账号列表。省略该字段与填写空数组等价 |
 | `endfield` | [`EndfieldAccount[]`](#41-账号-endfieldaccount) | | 终末地账号列表。省略该字段与填写空数组等价 |
 
-可按游戏、账号或记录选择导出范围。再次导出时，除另有规定外，建议保留所选记录及其所属账号的原有字段、类型和取值，包括未识别的内容。
+可按游戏、账号或记录选择导出范围。建议以一次完整的寻访或申领为最小导出单位。来源中的十连不完整时，已有的记录仍可导出。
+
+再次导出时，除另有规定外，建议保留所选记录及其所属账号的原有字段、类型和取值，包括未识别的内容。
 
 ### 2.2 导出信息 `Info`
 
@@ -139,7 +141,7 @@ AKIGF 采用统一的 JSON 格式，供应用之间交换《明日方舟》和�
 | `charId` | `string` | ✓ | 干员 ID |
 | `charName` | `string` | | 干员名称 |
 | `rarity` | `int` | ✓ | 稀有度，从 0 开始。0 表示 1★，5 表示 6★ |
-| `isNew` | `bool` | | 是否首次获得 |
+| `isNew` | `bool` | | 是否首次获得。省略表示未知，与 `false` 含义不同 |
 
 - `list` 中记录的主键为 `(gachaTs, pos)`，在同一账号内须唯一。
 - 各卡池的记录统一按 `gachaTs` 降序排列。时间相同时，按 `pos` 降序排列。
@@ -169,8 +171,8 @@ AKIGF 采用统一的 JSON 格式，供应用之间交换《明日方舟》和�
 | 字段 | 类型 | 必填 | 含义 |
 |---|---|---|---|
 | `ts` | `int` | ✓ | 寻访时间，以秒为单位的 Unix 时间戳 |
-| `pool` | `string` | ✓ | 卡池名称 |
-| `chars` | `ArknightsLegacyChar[]` | ✓ | 本次寻访获得的干员列表，按原有顺序排列，至少包含一名干员 |
+| `pool` | `string` | | 卡池名称。填 `unknown` 或省略均表示未知 |
+| `chars` | `ArknightsLegacyChar[]` | ✓ | 本次寻访获得的干员列表，从第 1 抽起依次排列，至少包含一名干员 |
 
 `chars` 数组中的每个元素（`ArknightsLegacyChar`）对应一名干员。
 
@@ -178,11 +180,11 @@ AKIGF 采用统一的 JSON 格式，供应用之间交换《明日方舟》和�
 |---|---|---|---|
 | `name` | `string` | ✓ | 干员名称 |
 | `rarity` | `int` | ✓ | 稀有度，从 0 开始。0 表示 1★，5 表示 6★ |
-| `isNew` | `bool` | | 是否首次获得 |
+| `isNew` | `bool` | | 是否首次获得。省略表示未知，与 `false` 含义不同 |
 
-- `legacy_list` 中记录的主键为 `(ts, pool)`，在同一账号内须唯一。
+- `legacy_list` 中记录的主键为 `ts`，在同一账号内须唯一。
 - 记录按 `ts` 降序排列。
-- 同一次寻访已记入 `list` 时，不再列入 `legacy_list`。
+- 同一次寻访已完整记入 `list` 时，不再列入 `legacy_list`。
 
 ```json
 {
@@ -212,7 +214,7 @@ AKIGF 采用统一的 JSON 格式，供应用之间交换《明日方舟》和�
 
 ### 4.2 公共字段 `EndfieldEvent`
 
-`unknown` 仅用于 `record_type`、`seqId` 和 `kind`。未识别的取值建议原样保留。
+在终末地的记录中，`unknown` 仅用于 `record_type`、`seqId` 和 `kind`。未识别的取值建议原样保留。
 
 | 字段 | 类型 | 必填 | 含义 |
 |---|---|---|---|
@@ -222,7 +224,7 @@ AKIGF 采用统一的 JSON 格式，供应用之间交换《明日方舟》和�
 | `kind` | `string` | ✓ | 条目类型，如 `draw`（抽取）、`gift_intel_book`（赠礼）。未注明时填 `unknown` |
 | `nameText` | `string` | | 条目的显示名称，部分赠礼仅在此字段中注明具体内容 |
 | `rarity` | `int` | | 星级，须为正整数，如 6 表示 6★。干员寻访和武库申领的抽取记录（`kind` 为 `draw`）必填 |
-| `isNew` | `bool` | | 是否首次获得 |
+| `isNew` | `bool` | | 是否首次获得。省略表示未知，与 `false` 含义不同 |
 | `gachaTs` | `string` | ✓ | 寻访或申领时间，13 位 Unix 毫秒时间戳。时间仅精确到秒时，末三位填 `000`。同一次十连的时间戳相同 |
 | `poolId` | `string` | ✓ | 卡池 ID |
 | `poolName` | `string` | | 卡池名称 |

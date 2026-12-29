@@ -58,7 +58,9 @@ Each game has its own account list. Accounts may appear in any order. For record
 | `arknights` | [`ArknightsAccount[]`](#31-account-arknightsaccount) | | List of *Arknights* accounts. Omitting this field is equivalent to supplying an empty array. |
 | `endfield` | [`EndfieldAccount[]`](#41-account-endfieldaccount) | | List of *Endfield* accounts. Omitting this field is equivalent to supplying an empty array. |
 
-An export may cover selected games, accounts or records. Unless otherwise specified, we recommend that subsequent exports preserve the original fields, types and values of the selected records and their accounts, including any data the app does not recognize.
+An export may cover selected games, accounts or records. We recommend treating a complete headhunting or Arsenal Issue pull as the smallest unit of export. If the source contains only part of a ten-pull, the available records may still be exported.
+
+Unless otherwise specified, we recommend that subsequent exports preserve the original fields, types and values of the selected records and their accounts, including any data the app does not recognize.
 
 ### 2.2 Export metadata `Info`
 
@@ -139,7 +141,7 @@ In `list`, a single pull produces one record and a ten-pull produces ten.
 | `charId` | `string` | ✓ | Operator ID |
 | `charName` | `string` | | Operator name |
 | `rarity` | `int` | ✓ | Zero-based rarity. 0 represents 1★ and 5 represents 6★. |
-| `isNew` | `bool` | | Whether the player obtained this operator for the first time |
+| `isNew` | `bool` | | Whether the player obtained this operator for the first time. Omitting the field leaves this unknown. A value of `false` means the operator had already been obtained. |
 
 - The primary key for each record in `list` is `(gachaTs, pos)`. Each pair must be unique within the account.
 - Records from all banners appear together in descending order of `gachaTs`. Ties are ordered by `pos`, highest first.
@@ -169,8 +171,8 @@ Legacy records lack operator IDs, banner IDs and draw positions. Their timestamp
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `ts` | `int` | ✓ | Time of the pull as a Unix timestamp in seconds |
-| `pool` | `string` | ✓ | Banner name |
-| `chars` | `ArknightsLegacyChar[]` | ✓ | Operators obtained in this pull, in their original order. The array contains at least one operator. |
+| `pool` | `string` | | Banner name. Setting the field to `unknown` or omitting it means the name is unknown. |
+| `chars` | `ArknightsLegacyChar[]` | ✓ | Operators obtained in this pull, listed in order from the first draw. The array contains at least one operator. |
 
 Each element of `chars` (`ArknightsLegacyChar`) represents one operator.
 
@@ -178,11 +180,11 @@ Each element of `chars` (`ArknightsLegacyChar`) represents one operator.
 |---|---|---|---|
 | `name` | `string` | ✓ | Operator name |
 | `rarity` | `int` | ✓ | Zero-based rarity. 0 represents 1★ and 5 represents 6★. |
-| `isNew` | `bool` | | Whether the player obtained this operator for the first time |
+| `isNew` | `bool` | | Whether the player obtained this operator for the first time. Omitting the field leaves this unknown. A value of `false` means the operator had already been obtained. |
 
-- The primary key for each record in `legacy_list` is `(ts, pool)`. Each pair must be unique within the account.
+- The primary key for each record in `legacy_list` is `ts`. Each value must be unique within the account.
 - Records appear in descending order of `ts`.
-- If `list` already contains a pull, omit it from `legacy_list`.
+- If `list` already contains the complete pull, omit it from `legacy_list`.
 
 ```json
 {
@@ -212,7 +214,7 @@ The primary key for an *Endfield* account is `(serverId, roleId)`. Each pair mus
 
 ### 4.2 Common fields `EndfieldEvent`
 
-The placeholder `unknown` applies only to `record_type`, `seqId` and `kind`. We recommend retaining unrecognized values as received.
+In *Endfield* records, the placeholder `unknown` applies only to `record_type`, `seqId` and `kind`. We recommend retaining unrecognized values as received.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -222,7 +224,7 @@ The placeholder `unknown` applies only to `record_type`, `seqId` and `kind`. We 
 | `kind` | `string` | ✓ | Entry kind, such as `draw` for a draw or `gift_intel_book` for a gift. Use `unknown` if unspecified. |
 | `nameText` | `string` | | Display name of the entry. For some gifts, this is the only field that identifies the item. |
 | `rarity` | `int` | | Star rating. If present, it must be a positive integer. For example, 6 represents 6★. Required for draws (`kind` is `draw`) in operator headhunting (`char`) and Arsenal Issue (`weapon`). |
-| `isNew` | `bool` | | Whether the player obtained the item for the first time |
+| `isNew` | `bool` | | Whether the player obtained the item for the first time. Omitting the field leaves this unknown. A value of `false` means the item had already been obtained. |
 | `gachaTs` | `string` | ✓ | Time of the entry as a 13-digit Unix timestamp in milliseconds. Use `000` for the last three digits if the time is precise only to the second. All draws in a ten-pull share the same timestamp. |
 | `poolId` | `string` | ✓ | Banner ID |
 | `poolName` | `string` | | Banner name |
